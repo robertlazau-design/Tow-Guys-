@@ -12,6 +12,7 @@
 // several posts as duplicates, redirects or soft 404s.)
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import sanitizeHtml from 'sanitize-html';
 // Node ESM on Vercel needs the extension; TypeScript maps .js to the .ts source.
 import SERVICE_AREAS from '../src/data/serviceAreas.js';
 import SERVICES from '../src/data/services.js';
@@ -74,16 +75,42 @@ async function loadArticles(): Promise<Article[]> {
   return list.sort((a, b) => String(b.isoDate || '').localeCompare(String(a.isoDate || '')));
 }
 
+// Soro's article HTML goes into our own page, so only plain article markup gets
+// through: text, headings, lists, links, images and tables. Scripts, iframes,
+// forms, event handlers (onerror=…), inline styles and javascript: links are
+// dropped, whatever quoting they use. Soro posts use p, h2, h3, a and img.
+const ARTICLE_HTML: sanitizeHtml.IOptions = {
+  allowedTags: [
+    'p', 'br', 'hr', 'h2', 'h3', 'h4', 'h5', 'h6', 'strong', 'b', 'em', 'i', 'u', 's', 'small', 'sub', 'sup',
+    'ul', 'ol', 'li', 'blockquote', 'a', 'img', 'figure', 'figcaption', 'span', 'div', 'code', 'pre',
+    'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'caption',
+  ],
+  allowedAttributes: {
+    a: ['href', 'title', 'rel', 'target'],
+    img: ['src', 'alt', 'title', 'width', 'height', 'loading'],
+    th: ['colspan', 'rowspan', 'scope'],
+    td: ['colspan', 'rowspan'],
+    '*': ['class'],
+  },
+  allowedSchemes: ['https', 'http', 'mailto', 'tel'],
+  allowedSchemesByTag: { img: ['https'] },
+  allowProtocolRelative: false,
+  // A link that opens a new tab can't reach back into this page.
+  transformTags: {
+    a: (tagName, attribs) =>
+      attribs.target === '_blank'
+        ? { tagName, attribs: { ...attribs, rel: 'noopener noreferrer' } }
+        : { tagName, attribs },
+  },
+};
+
+export const cleanArticle = (html: string) => sanitizeHtml(html, ARTICLE_HTML);
+
 async function loadContent(id: string): Promise<string> {
   const r = await fetch(`${SORO_API}/api/embed/${SORO_TOKEN}/article/${id}`);
   if (!r.ok) return '';
   const data = await r.json();
-  // Soro's own HTML; drop anything executable just in case.
-  return fixLinks(
-    String(data?.content || '')
-      .replace(/<script[\s\S]*?<\/script>/gi, '')
-      .replace(/\son[a-z]+="[^"]*"/gi, ''),
-  );
+  return fixLinks(cleanArticle(String(data?.content || '')));
 }
 
 // Soro sometimes links to pages this site doesn't have (e.g. /services).
