@@ -78,22 +78,21 @@ export default function Privacy() {
 
       <div className="max-w-3xl mx-auto px-4 py-12 md:py-20">
         <div className="flex items-center gap-2 mb-3">
-          <div className="w-3 h-3 bg-[var(--blue)]" />
-          <h1 className="font-display font-bold text-4xl md:text-6xl uppercase tracking-tight">
+          <h1 className="font-display italic font-extrabold text-5xl md:text-7xl tracking-tight">
             Privacy Policy
           </h1>
         </div>
-        <p className="font-mono text-xs opacity-60 uppercase tracking-widest mb-12">
+        <p className="text-base opacity-80 mb-12">
           Tow Guys LLC · Last updated {UPDATED}
         </p>
 
         <div className="space-y-10">
           {SECTIONS.map((section) => (
             <section key={section.heading}>
-              <h2 className="font-display font-bold text-xl uppercase tracking-tight mb-3">
+              <h2 className="font-display italic font-extrabold text-2xl tracking-tight mb-3">
                 {section.heading}
               </h2>
-              <p className="font-mono text-sm opacity-80 leading-relaxed [&_a]:text-[var(--blue)] [&_a]:underline">
+              <p className="font-mono text-sm leading-relaxed [&_a]:text-[#0044cc] [&_a]:underline">
                 {section.body}
               </p>
             </section>

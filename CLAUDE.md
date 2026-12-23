@@ -19,17 +19,25 @@ The website for Tow Guys 24HR Roadside, a 24/7 towing company in Gresham, Oregon
 
 | File | What's in it |
 | --- | --- |
-| `src/App.tsx` | App shell, header, footer and the home page |
+| `src/App.tsx` | App shell: header, footer (the yard at noon) and the phone bar |
+| `src/pages/Home.tsx` | The home page |
+| `src/components/SendLocation.tsx` | "Text my location" button, and `openText()` for pre-filled texts |
 | `src/pages/ServicePage.tsx` | The six service pages (`/services/<slug>`) |
 | `src/pages/ServiceArea.tsx` | The town pages (`/towing/<town>`) |
 | `src/data/services.ts`, `src/data/serviceAreas.ts` | Content and SEO text for those pages |
 | `src/effects.tsx` | Motion effects (see below) |
 | `src/index.css` | Brand tokens and effect styles (`tg-` classes) |
 
-## Brand
+## Design: "24 hours" (Dec 2026)
 
-- Colors are CSS variables in `src/index.css`: `--blue` `#0055ff`, `--orange` `#ff5500`, `--bg` and `--fg` (white/black, swapped by the `.dark` class on the app root).
-- Type: Space Grotesk (`font-display`) for headings, Inter for body text, JetBrains Mono (`font-mono`) for labels and small text.
+The home page runs like a shift: the wrecker at night in the rain, overcast in the middle, the yard at noon in the footer. Every photo is Tow Guys' own. Keep that order when adding sections, and don't use stock.
+
+- **Colors** are CSS variables in `src/index.css`, sampled from those photos: `--night` `#0b080a`, `--overcast` `#e9ebf0`, `--noon` `#2d5fa4`, `--horizon` `#8bbcfa` (links and small headings on dark), `--peterbilt` `#01388a` (row hover). `--orange` `#ff5500` is only for calling and texting; text on it is `--night`, because white fails contrast.
+- **Type:** Saira (`font-display`), slanted and heavy like the lettering on the truck doors, for numbers and big headings. Overpass (`font-sans`, `font-mono`), drawn from US road signs, for everything you read. Under about 24px use Overpass bold, not slanted Saira. Both are self-hosted, cut-down files in `public/fonts` with their licenses; a character outside basic English needs the files rebuilt.
+- **Shapes:** one 4px corner radius. No pills, glows, tickers, card grids or gradient text.
+- **Logo:** `public/logo-on-dark.webp` is for dark or blue backgrounds (white script, as painted on the Peterbilt). `public/logo.png` stays for search engines.
+- **Photos:** `hero-night*.webp` and `yard-noon*.webp` have their own phone crops. Service row photos also need a `-400.webp`.
+- **Review count** (4.9, 69 reviews) was read from Google on Dec 22, 2026. It's in two places in `Home.tsx`.
 
 ## Motion rules (the Golden Boy kit, same as RobertLazau.com)
 
@@ -46,14 +54,14 @@ The website for Tow Guys 24HR Roadside, a 24/7 towing company in Gresham, Oregon
 
 | Effect | Where | What it does |
 | --- | --- | --- |
-| `.tg-glint` / `.tg-sweep-text` | Home: the big phone number | The number catches the light once after load: each digit glints in turn on desktop, one sweep on phones. Readable from the first frame. |
-| `Letterbox` | Home: the "Gresham, Oregon" photo band | Widescreen bars open the first time it scrolls into view. If the band already peeks into the first screen on load, it stays as is. |
-| `MagneticLink` | "Call Now" buttons: home hero, service pages, town pages | The button leans toward the cursor. |
-| `usePageEffects` + `.tg-glow` | Home: the four service tiles and the review cards | A soft light follows the mouse: white on the tiles (over their blue hover fill), blue on the review cards. |
+| `.tg-beacon` + `.tg-glint` | Home hero | The truck's amber lights flash three times after load and the phone number catches each pass. Readable from the first frame. |
+| `Letterbox` | Home: the police SUV photo | Widescreen bars open the first time it scrolls into view. If the photo already peeks into the first screen on load, it stays as is. |
+| `MagneticLink` | "Call now" buttons: home hero, service pages, town pages | The button leans toward the cursor. |
+| `PhoneBar` (`App.tsx`) | Phones, every page | Call and Text my location. On the home page it slides in once the hero's own buttons have scrolled away. |
 
 ## Lead events and Speed Insights
 
-- `src/leadEvents.ts` counts leads as Vercel Web Analytics custom events (Pro plan): `Call Click`, `Text Click`, `Email Click` and `Directions Click`, from one click listener started in `src/main.tsx`. `App.tsx` also sends `Send Location Click` and `Junk Car Quote Click`.
+- `src/leadEvents.ts` counts leads as Vercel Web Analytics custom events (Pro plan): `Call Click`, `Text Click`, `Email Click` and `Directions Click`, from one click listener started in `src/main.tsx`. `SendLocation.tsx` sends `Send Location Click` and `Home.tsx` sends `Junk Car Quote Click`, both with a `spot` since Dec 2026.
 - Each event has two properties at most (Pro's limit): `page` and `spot`. `spot` comes from the nearest `data-spot` attribute (`big-number`, `hero`, `bottom`, `mobile-bar`, `menu`), else `header`, `footer`, the section id, or `page`. Give a new call button a `data-spot` if you want it counted on its own.
 - Never put names, phone numbers, plates or message text in an event.
 - Speed Insights (`<SpeedInsights />` in `src/main.tsx`) records real visitors' load speed. It has to be switched on for the project in Vercel too.

@@ -74,13 +74,10 @@ export default function BlogIndex() {
 
       {/* Page header (hidden on a post, which brings its own H1) */}
       <div className={`max-w-6xl mx-auto px-4 pt-10 pb-4 ${isPostView ? 'hidden' : ''}`}>
-        <div className="flex items-center gap-2 mb-3">
-          <div className="w-3 h-3 bg-[var(--blue)]" />
-          <Heading className="font-display font-bold text-4xl md:text-6xl uppercase tracking-tight">
-            News &amp; Tips
-          </Heading>
-        </div>
-        <p className="font-mono text-sm opacity-70 max-w-2xl">
+        <Heading className="font-display italic font-extrabold text-5xl md:text-7xl tracking-tight mb-3">
+          News &amp; Tips
+        </Heading>
+        <p className="text-lg opacity-80 max-w-2xl">
           Stay informed with the latest updates, safety tips, and guides from our
           expert towing and recovery team.
         </p>

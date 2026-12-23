@@ -116,7 +116,7 @@ export default function ServiceArea() {
   const primaryImage = city.galleryImages[0];
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white">
+    <div className="min-h-screen bg-[var(--night)] text-white">
       <Helmet>
         <title>{city.metaTitle}</title>
         <meta name="description" content={city.metaDescription} />
@@ -135,7 +135,7 @@ export default function ServiceArea() {
       <div className="max-w-6xl mx-auto px-4 pt-6">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-white/50 hover:text-white transition-colors"
+          className="inline-flex items-center gap-2 font-mono text-xs font-bold text-white/70 hover:text-white transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Home
@@ -144,42 +144,18 @@ export default function ServiceArea() {
 
       {/* ── HERO ──────────────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden border-b border-white/10">
-        {/* Gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0a0a0a] via-[#0a0a0a] to-[var(--blue)]/20 pointer-events-none" />
-        {/* Grid lines */}
-        <div className="absolute inset-0 grid grid-cols-4 md:grid-cols-6 pointer-events-none">
-          {[...Array(6)].map((_, i) => (
-            <div key={i} className={`border-r border-white/5 ${i >= 4 ? 'hidden md:block' : ''}`} />
-          ))}
-        </div>
-
         <div className="relative z-10 max-w-6xl mx-auto px-4 py-16 md:py-28">
-          {/* Status badge */}
-          <div className="inline-flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-4 py-1.5 mb-8">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--orange)] opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--orange)]" />
-            </span>
-            <span className="font-mono text-xs md:text-[10px] uppercase tracking-widest text-white/70 font-bold">
-              Open 24/7 — {city.name}, OR
-            </span>
-          </div>
+          <p className="text-lg font-semibold text-white/80 mb-4">
+            Open 24/7 in {city.name}, OR. {city.highway} corridor, {city.exitRef}.
+          </p>
 
-          {/* Highway corridor badge */}
-          <div className="inline-flex items-center gap-2 bg-[var(--blue)]/10 border border-[var(--blue)]/30 rounded-full px-4 py-1.5 mb-8 ml-3">
-            <MapPin className="w-3 h-3 text-[var(--blue)]" />
-            <span className="font-mono text-xs md:text-[10px] uppercase tracking-widest text-[var(--blue)] font-bold">
-              {city.highway} Corridor — {city.exitRef}
-            </span>
-          </div>
-
-          <h1 className="font-display font-bold text-4xl md:text-6xl lg:text-7xl uppercase tracking-tighter leading-[0.9] mb-6">
+          <h1 className="font-display text-[2.6rem] md:text-7xl italic font-extrabold tracking-tight leading-[0.95] mb-6">
             24/7 Emergency Towing<br />
             &amp; Roadside Assistance<br />
-            in <span className="text-[var(--blue)]">{city.name}</span>, OR
+            in <span className="text-[var(--horizon)]">{city.name}</span>, OR
           </h1>
 
-          <p className="font-mono text-sm md:text-base text-white/60 max-w-2xl mb-4">
+          <p className="font-mono text-sm md:text-base text-white/70 max-w-2xl mb-4">
             {city.tagline}
           </p>
 
@@ -189,7 +165,7 @@ export default function ServiceArea() {
               href={PHONE_HREF}
               data-spot="hero"
               id={`cta-call-${city.slug}`}
-              className="inline-flex items-center justify-center gap-3 bg-[var(--orange)] text-white px-6 sm:px-8 py-5 rounded-2xl font-display font-bold text-base sm:text-lg md:text-xl whitespace-nowrap uppercase tracking-wider hover:scale-105 active:scale-95 transition-[scale] shadow-[0_0_40px_rgba(255,85,0,0.3)]"
+              className="inline-flex items-center justify-center gap-3 bg-[var(--orange)] text-[var(--night)] px-6 sm:px-8 py-5 rounded-2xl font-display font-bold text-base sm:text-lg md:text-xl whitespace-nowrap hover:scale-105 active:scale-95 transition-[scale]"
             >
               <Phone className="w-6 h-6" />
               Call Now: {PHONE}
@@ -199,7 +175,7 @@ export default function ServiceArea() {
               target="_blank"
               rel="noopener noreferrer"
               id={`cta-directions-${city.slug}`}
-              className="inline-flex items-center justify-center gap-3 bg-white/5 text-white border border-white/15 px-8 py-5 rounded-2xl font-display font-bold text-lg uppercase tracking-wider hover:bg-white/10 transition-colors"
+              className="inline-flex items-center justify-center gap-3 bg-white/5 text-white border border-white/15 px-8 py-5 rounded-2xl font-display font-bold text-lg hover:bg-white/10 transition-colors"
             >
               <MapPin className="w-5 h-5" />
               Get Directions
@@ -248,14 +224,14 @@ export default function ServiceArea() {
             >
               <div className="flex justify-between items-center mb-6">
                 <div className="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center group-hover:bg-[var(--blue)]/20 transition-colors">
-                  <s.icon className="w-6 h-6 text-[var(--blue)]" />
+                  <s.icon className="w-6 h-6 text-[var(--horizon)]" />
                 </div>
-                <span className="font-mono text-xs md:text-[10px] text-white/30 uppercase tracking-widest">{s.tag}</span>
+                <span className="font-mono text-xs text-white/70 ">{s.tag}</span>
               </div>
-              <h3 className="font-display font-bold text-xl uppercase tracking-tight mb-3 group-hover:text-[var(--blue)] transition-colors">
+              <h3 className="font-sans text-xl font-bold mb-3 group-hover:text-[var(--horizon)] transition-colors">
                 {s.title}
               </h3>
-              <p className="font-mono text-sm text-white/60 leading-relaxed">
+              <p className="font-mono text-sm text-white/70 leading-relaxed">
                 {s.desc}
               </p>
             </Link>
@@ -273,11 +249,11 @@ export default function ServiceArea() {
                   src={img.src}
                   alt={img.alt}
                   sizes="(min-width: 768px) 33vw, 100vw"
-                  className="absolute inset-0 w-full h-full object-cover [@media(hover:hover)]:grayscale group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105"
+                  className="absolute inset-0 w-full h-full object-cover transition-all duration-700 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
                 <div className="absolute bottom-0 left-0 right-0 p-4">
-                  <p className="font-mono text-xs md:text-[10px] text-white/60 uppercase tracking-wider leading-relaxed">
+                  <p className="font-mono text-xs text-white/70 leading-relaxed">
                     {img.alt}
                   </p>
                 </div>
@@ -291,8 +267,7 @@ export default function ServiceArea() {
       <section className="py-16 md:py-24 border-b border-white/10">
         <div className="max-w-4xl mx-auto px-4">
           <div className="flex items-center gap-2 mb-10">
-            <div className="w-3 h-3 bg-[var(--orange)]" />
-            <h2 className="font-display font-bold text-2xl md:text-4xl uppercase tracking-tight">
+            <h2 className="font-display text-3xl md:text-5xl italic font-extrabold tracking-tight">
               Trusted Towing in {city.name}
             </h2>
           </div>
@@ -300,7 +275,7 @@ export default function ServiceArea() {
           <div className="space-y-8">
             {city.seoContent.map((block, i) => (
               <div key={i} className="bg-white/[0.03] border border-white/10 rounded-3xl p-6 md:p-10">
-                <h3 className="font-display font-bold text-lg uppercase tracking-tight text-[var(--blue)] mb-4">
+                <h3 className="font-sans text-lg font-bold text-[var(--horizon)] mb-4">
                   {block.headline}
                 </h3>
                 <p className="font-mono text-sm text-white/70 leading-relaxed">
@@ -312,8 +287,8 @@ export default function ServiceArea() {
             {/* Highway corridor context block */}
             <div className="bg-[var(--blue)]/5 border border-[var(--blue)]/20 rounded-3xl p-6 md:p-10">
               <div className="flex items-center gap-3 mb-4">
-                <MapPin className="w-5 h-5 text-[var(--blue)]" />
-                <h3 className="font-display font-bold text-lg uppercase tracking-tight text-[var(--blue)]">
+                <MapPin className="w-5 h-5 text-[var(--horizon)]" />
+                <h3 className="font-sans text-lg font-bold text-[var(--horizon)]">
                   {city.highway} Coverage Area
                 </h3>
               </div>
@@ -324,7 +299,7 @@ export default function ServiceArea() {
               </p>
               <div className="flex flex-wrap gap-2 mt-4">
                 {city.landmarks.map((landmark, i) => (
-                  <span key={i} className="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 rounded-full px-3 py-1.5 font-mono text-xs md:text-[10px] text-white/60 uppercase tracking-widest">
+                  <span key={i} className="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 rounded-[4px] px-3 py-1.5 font-mono text-xs text-white/70 ">
                     <MapPin className="w-2.5 h-2.5" />
                     {landmark}
                   </span>
@@ -339,8 +314,7 @@ export default function ServiceArea() {
       <section className="py-16 md:py-24 border-b border-white/10">
         <div className="max-w-4xl mx-auto px-4">
           <div className="flex items-center gap-2 mb-10">
-            <div className="w-3 h-3 bg-[var(--blue)]" />
-            <h2 className="font-display font-bold text-2xl md:text-4xl uppercase tracking-tight">
+            <h2 className="font-display text-3xl md:text-5xl italic font-extrabold tracking-tight">
               Towing FAQs — {city.name}, OR
             </h2>
           </div>
@@ -348,9 +322,9 @@ export default function ServiceArea() {
           <div className="space-y-4">
             {city.faqs.map((faq, i) => (
               <details key={i} className="group bg-white/[0.03] border border-white/10 rounded-2xl overflow-hidden">
-                <summary className="flex items-center justify-between cursor-pointer p-6 font-display font-bold text-base md:text-lg uppercase tracking-tight group-open:text-[var(--blue)] transition-colors list-none">
+                <summary className="flex items-center justify-between cursor-pointer p-6 font-sans text-base md:text-lg font-bold group-open:text-[var(--horizon)] transition-colors list-none">
                   <span className="pr-4">{faq.question}</span>
-                  <ChevronDown className="w-5 h-5 text-white/30 group-open:rotate-180 transition-transform duration-300 shrink-0" />
+                  <ChevronDown className="w-5 h-5 text-white/70 group-open:rotate-180 transition-transform duration-300 shrink-0" />
                 </summary>
                 <div className="px-6 pb-6 pt-0">
                   <p className="font-mono text-sm text-white/70 leading-relaxed">
@@ -375,8 +349,8 @@ export default function ServiceArea() {
               <div className="w-14 h-14 mx-auto bg-white/5 rounded-2xl flex items-center justify-center mb-4">
                 <item.icon className="w-7 h-7 text-[var(--orange)]" />
               </div>
-              <h3 className="font-display font-bold text-lg uppercase tracking-tight mb-2">{item.title}</h3>
-              <p className="font-mono text-xs text-white/50 leading-relaxed max-w-xs mx-auto">{item.desc}</p>
+              <h3 className="font-sans text-lg font-bold mb-2">{item.title}</h3>
+              <p className="font-mono text-xs text-white/70 leading-relaxed max-w-xs mx-auto">{item.desc}</p>
             </div>
           ))}
         </div>
@@ -387,8 +361,7 @@ export default function ServiceArea() {
         <section className="py-16 md:py-24 border-b border-white/10">
           <div className="max-w-4xl mx-auto px-4">
             <div className="flex items-center gap-2 mb-10">
-              <div className="w-3 h-3 bg-[var(--orange)]" />
-              <h2 className="font-display font-bold text-2xl md:text-4xl uppercase tracking-tight">
+              <h2 className="font-display text-3xl md:text-5xl italic font-extrabold tracking-tight">
                 Nearby Service Areas
               </h2>
             </div>
@@ -401,17 +374,17 @@ export default function ServiceArea() {
                   className="group bg-white/[0.03] border border-white/10 rounded-2xl p-6 hover:border-[var(--blue)]/50 hover:bg-[var(--blue)]/5 transition-all"
                 >
                   <div className="flex items-center justify-between mb-3">
-                    <h3 className="font-display font-bold text-lg uppercase tracking-tight group-hover:text-[var(--blue)] transition-colors">
+                    <h3 className="font-sans text-lg font-bold group-hover:text-[var(--horizon)] transition-colors">
                       {nearby.name}, OR
                     </h3>
-                    <ArrowLeft className="w-4 h-4 text-white/20 rotate-180 group-hover:text-[var(--blue)] group-hover:translate-x-1 transition-all" />
+                    <ArrowLeft className="w-4 h-4 text-white/70 rotate-180 group-hover:text-[var(--horizon)] group-hover:translate-x-1 transition-all" />
                   </div>
-                  <p className="font-mono text-xs text-white/50 leading-relaxed mb-3">
+                  <p className="font-mono text-xs text-white/70 leading-relaxed mb-3">
                     {nearby.tagline}
                   </p>
                   <div className="flex items-center gap-2">
-                    <MapPin className="w-3 h-3 text-white/30" />
-                    <span className="font-mono text-xs md:text-[10px] text-white/30 uppercase tracking-widest">
+                    <MapPin className="w-3 h-3 text-white/70" />
+                    <span className="font-mono text-xs text-white/70 ">
                       {nearby.highway}
                     </span>
                   </div>
@@ -425,11 +398,11 @@ export default function ServiceArea() {
       {/* ── BOTTOM CTA ────────────────────────────────────────────────────── */}
       <section className="py-16 md:py-24">
         <div className="max-w-4xl mx-auto px-4 text-center">
-          <h2 className="font-display font-bold text-3xl md:text-5xl uppercase tracking-tighter mb-4">
+          <h2 className="font-display text-3xl md:text-5xl italic font-extrabold tracking-tight mb-4">
             Need a Tow in{' '}
             <span className="text-[var(--orange)]">{city.name}</span>?
           </h2>
-          <p className="font-mono text-sm text-white/60 max-w-xl mx-auto mb-8">
+          <p className="font-mono text-sm text-white/70 max-w-xl mx-auto mb-8">
             Don't wait on hold with a national chain. Call Tow Guys — your local,
             licensed, 24/7 towing company serving {city.name} and the {city.highway} corridor.
           </p>
@@ -438,28 +411,28 @@ export default function ServiceArea() {
             href={PHONE_HREF}
             data-spot="bottom"
             id={`cta-bottom-call-${city.slug}`}
-            className="inline-flex items-center justify-center gap-3 bg-[var(--orange)] text-white px-10 py-6 rounded-2xl font-display font-bold text-xl md:text-2xl uppercase tracking-wider hover:scale-105 active:scale-95 transition-transform shadow-[0_0_60px_rgba(255,85,0,0.3)]"
+            className="inline-flex items-center justify-center gap-3 bg-[var(--orange)] text-[var(--night)] px-10 py-6 rounded-2xl font-display font-bold text-xl md:text-2xl hover:scale-105 active:scale-95 transition-transform"
           >
             <Phone className="w-7 h-7" />
             {PHONE}
           </a>
 
-          <p className="font-mono text-xs text-white/30 mt-6 uppercase tracking-widest">
+          <p className="font-mono text-xs text-white/70 mt-6 ">
             {NAP.street} · {NAP.city}, {NAP.state} {NAP.zip}
           </p>
 
           {/* All service area links for crawler depth */}
           <div className="mt-12 pt-8 border-t border-white/10">
-            <p className="font-mono text-xs md:text-[10px] text-white/20 uppercase tracking-widest mb-4">All Service Areas</p>
+            <p className="font-mono text-xs text-white/70 mb-4">All Service Areas</p>
             <div className="flex flex-wrap justify-center gap-3">
               {SERVICE_AREAS.map((c) => (
                 <Link
                   key={c.slug}
                   to={`/towing/${c.slug}`}
-                  className={`font-mono text-xs uppercase tracking-wider transition-colors ${
+                  className={`font-mono text-xs transition-colors ${
                     c.slug === city.slug
-                      ? 'text-[var(--blue)] font-bold'
-                      : 'text-white/30 hover:text-white/70'
+                      ? 'text-[var(--horizon)] font-bold'
+                      : 'text-white/70 hover:text-white/70'
                   }`}
                 >
                   {c.name}

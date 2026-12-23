@@ -40,7 +40,7 @@ const SERVICES: ServiceData[] = [
     headline: '24/7 Emergency Towing in Gresham, OR',
     intro:
       'Breakdowns don\'t keep business hours. Tow Guys dispatches tow trucks around the clock, including nights, weekends and holidays, from our yard on SE Dodge Park Blvd in Gresham.',
-    summary: 'Day or night, holidays included — breakdowns, no-starts and disabled vehicles.',
+    summary: 'Day or night, holidays included: breakdowns, no-starts and disabled vehicles.',
     includes: [
       'Cars, SUVs, pickups and vans',
       'Box trucks and rental trucks',
@@ -332,7 +332,7 @@ const SERVICES: ServiceData[] = [
     headline: 'Private Property Impound Towing in Gresham, OR',
     intro:
       'Take back control of your parking. Tow Guys removes abandoned, unauthorized and illegally parked vehicles from private property — and it costs the property nothing. The vehicle owner pays for the tow and storage.',
-    summary: 'Parking enforcement for apartments, HOAs and businesses — no cost to you.',
+    summary: 'Parking enforcement for apartments, HOAs and businesses, at no cost to you.',
     includes: [
       'Abandoned and inoperable vehicles',
       'Unauthorized parking in reserved or customer-only spaces',

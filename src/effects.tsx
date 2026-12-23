@@ -1,9 +1,9 @@
 // Motion effects from the Golden Boy kit (first built for RobertLazau.com),
 // tuned for Tow Guys. Styles live in index.css under "tg-".
 // Every effect keeps all text in the prerendered HTML, moves only transform or
-// opacity (plus paint-only touches: the phone number's glint and the card
-// light), and shows its finished state for "reduce motion". Mouse-only effects
-// run only on devices with a real hover pointer.
+// opacity (plus one paint-only touch: the phone number's glint), and shows its
+// finished state for "reduce motion". Mouse-only effects run only on devices
+// with a real hover pointer.
 import React from 'react';
 import { motion, useMotionValue, useSpring, type HTMLMotionProps } from 'motion/react';
 
@@ -100,20 +100,10 @@ export function MagneticLink({ strength = 0.3, max = 10, onPointerMove, onPointe
 }
 
 // ── Page-wide setup, mounted once in App ───────────────────────────────────
-// Marks the page as ready, and moves the soft light on any .tg-glow card to
-// follow the mouse (it sets --gx/--gy; the light itself is CSS).
+// Marks the page as ready, so photos reached from the menu can open with the
+// widescreen bars.
 export function usePageEffects() {
   React.useEffect(() => {
     pageReady = true;
-    if (!finePointer()) return;
-    const onMove = (e: PointerEvent) => {
-      const card = (e.target as Element | null)?.closest?.('.tg-glow') as HTMLElement | null;
-      if (!card) return;
-      const r = card.getBoundingClientRect();
-      card.style.setProperty('--gx', `${e.clientX - r.left}px`);
-      card.style.setProperty('--gy', `${e.clientY - r.top}px`);
-    };
-    document.addEventListener('pointermove', onMove, { passive: true });
-    return () => document.removeEventListener('pointermove', onMove);
   }, []);
 }
