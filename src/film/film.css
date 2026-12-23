@@ -1,0 +1,220 @@
+/* "One take": the tracking shot on the home page (OneTake.tsx, road.ts, LoadYours.tsx).
+   --u is one pixel of the original photo; everything in the picture is placed with it. */
+@layer components {
+  .film {
+    --top: clamp(92px, 12.2svh, 120px);
+    --foot: clamp(112px, 17.5svh, 176px);
+    --h1: clamp(1.75rem, 3.05vw, 3.5rem);
+    /* As big as the width allows, but never so tall that the roof reaches the words. */
+    --u: min(100vw / 1330, (100svh - var(--top) - var(--h1) * 2.04 - var(--foot) - 50px) / 466);
+    --cx: 50vw;
+    --gl: calc(100svh - var(--foot));
+    /* the number's box on the deck, photo px from the truck's middle and the ground */
+    --nx: -106; --ny: -448; --nw: 780;
+    position: relative;
+    height: calc(var(--screens) * 100svh);
+    background: #2c3a1c;
+    color: #fff;
+  }
+  .film-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+  .film-road { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.5s linear; }
+  .film[data-rolling] .film-road { opacity: 1; }
+  .film-set { position: absolute; inset: 0; }
+  .film-set + .film-set { visibility: hidden; }
+  .film:not([data-rolling]) .film-set { background: var(--sky); }
+  .film-set img { position: absolute; max-width: none; height: auto; }
+  .film-still { transition: opacity 0.5s linear; }
+  .film[data-rolling] .film-still { opacity: 0; }
+  .film-rig { position: absolute; inset: 0; will-change: transform; }
+  .film-number img { cursor: pointer; left: calc(var(--cx) + var(--u) * var(--nx)); top: calc(var(--gl) + var(--u) * var(--ny)); width: calc(var(--u) * var(--nw)); }
+  .film-number:focus-visible { outline: none; }
+  .film-number:focus-visible img { outline: 4px solid #fff; outline-offset: 6px; border-radius: 4px; }
+  .film-truck { pointer-events: none; }
+  .film-shade { position: absolute; inset: 0 0 auto; height: 62%; background: linear-gradient(rgba(6, 9, 5, 0.72), rgba(6, 9, 5, 0.46) 34%, rgba(6, 9, 5, 0.16) 72%, transparent); pointer-events: none; }
+
+  /* The pole that hides each cut: something close to the lens, gone by in a blur. */
+  .film-pole {
+    position: absolute;
+    top: -2%;
+    left: 0;
+    width: 30vw;
+    height: 104%;
+    transform: translate3d(-9999px, 0, 0);
+    will-change: transform;
+    background: linear-gradient(90deg, transparent, rgba(20, 22, 13, 0.55) 16%, #17190f 36%, #0d0f09 58%, rgba(16, 18, 11, 0.7) 82%, transparent);
+  }
+  .film-pole[data-cut="2"] { background: linear-gradient(90deg, transparent, rgba(8, 7, 9, 0.6) 14%, #0b080a 32%, #0b080a 66%, rgba(255, 150, 60, 0.18) 80%, transparent); }
+
+  .film-copy { position: absolute; top: var(--top); left: clamp(16px, 3vw, 48px); right: clamp(16px, 3vw, 48px); }
+  .film-copy + .film-copy { opacity: 0; pointer-events: none; }
+  .film h1, .film h2 { font-family: var(--font-display); font-style: italic; font-weight: 800; text-wrap: balance; letter-spacing: -0.012em; }
+  .film h1 { font-size: var(--h1); line-height: 1.02; max-width: 23em; }
+  .film h2 { font-size: clamp(2.4rem, 5.3vw, 6rem); line-height: 0.94; max-width: 14em; }
+  .film-copy p { margin-top: 14px; font-size: clamp(1.0625rem, 1.45vw, 1.5rem); line-height: 1.4; font-weight: 600; max-width: 36em; }
+  .film-copy p a { display: inline-block; padding-block: 6px; margin-right: 1.1em; font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  .film-links { display: block; }
+  .film .film-proof { display: flex; flex-wrap: wrap; gap: 0 1.4em; margin-top: 8px; font-size: clamp(1rem, 1.2vw, 1.25rem); }
+  .film .film-proof a { margin: 0; padding: 0; }
+  .film-call { position: absolute; left: clamp(16px, 3vw, 48px); bottom: clamp(20px, 3.4svh, 36px); width: 430px; }
+  .film-call .tg-hero-call { width: 100%; min-height: 88px; justify-content: flex-start; gap: 16px; padding-inline: 26px; }
+  .film-call .tg-hero-call b { font-size: 1.875rem; }
+
+  /* Header sits on the picture until the film is over. */
+  .tg-header.tg-header-film { position: fixed; inset: 0 0 auto; background: transparent; transition: background-color 0.2s ease; }
+  html[data-past-film] .tg-header.tg-header-film { background: rgb(11 8 10 / 0.97); }
+
+  /* Upright phones and tablets: the number stands three storeys high and the camera
+     moves along the truck. Keep this query the same as TALL in OneTake.tsx. */
+  @media (max-width: 1023px) and (orientation: portrait) {
+    .film {
+      --foot: 138px;
+      --top: 74px;
+      --h1: clamp(1.625rem, 7.4vw, 2.125rem);
+      --u: min(100vw / 805, (100svh - var(--foot) - 166px) / 930);
+      --cx: calc(50vw + var(--u) * 128.5);
+      --nx: -126; --ny: -1018; --nw: 660;
+    }
+    .film-pole { width: 62vw; }
+    .film h1 { max-width: 10.6em; }
+    .film h2 { font-size: clamp(2.5rem, 12.4vw, 3.75rem); }
+    .film-shade { height: 56%; }
+  }
+  @media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) {
+    .film { --foot: 168px; --top: 96px; --h1: 2.75rem; }
+    .film h2 { font-size: 4.5rem; }
+    .film-copy p { font-size: 1.375rem; }
+  }
+  @media (max-width: 767px) { .film-call { display: none; } }
+
+  /* Phones on their side: words on the left, truck on the right. */
+  @media (max-height: 500px) and (orientation: landscape) {
+    .film {
+      --top: 70px;
+      --foot: 40px;
+      --h1: 1.5rem;
+      --cx: 67.5vw;
+      --u: min(62vw / 1330, (100svh - var(--foot) - 76px) / 466);
+    }
+    .film-copy { right: auto; width: 33vw; }
+    .film h2 { font-size: 1.875rem; }
+    .film-copy p { font-size: 1rem; margin-top: 8px; }
+    .film-call { width: 318px; bottom: 16px; }
+    .film-call .tg-hero-call { min-height: 64px; gap: 12px; padding-inline: 16px; }
+    .film-call .tg-hero-call b { font-size: 1.5rem; }
+    .film-call .tg-hero-call small { font-size: 0.9375rem; }
+    .film-shade { height: 100%; background: linear-gradient(90deg, rgba(6, 9, 5, 0.78), rgba(6, 9, 5, 0.55) 34%, transparent 52%); }
+  }
+  @media (max-height: 500px) and (max-width: 767px) and (orientation: landscape) { .film { --foot: 104px; } .film h1 { font-size: 1.3125rem; } }
+
+  /* Reduced motion: the same four frames, one under the other, standing still. */
+  @media (prefers-reduced-motion: reduce) {
+    .film { height: auto; }
+    .film-stage { position: relative; height: 400svh; }
+    .film-road, .film-pole { display: none; }
+    .film-set { inset: calc(var(--i) * 100svh) 0 auto; height: 100svh; overflow: hidden; }
+    .film-set + .film-set { visibility: visible; }
+    .film-copy { top: calc(var(--i) * 100svh + var(--top)); }
+    .film-copy + .film-copy { opacity: 1; pointer-events: auto; }
+    .film-call { bottom: calc(300svh + clamp(20px, 3.4svh, 36px)); }
+    .film-still, .film-road, .tg-header.tg-header-film { transition: none; }
+  }
+  /* No JavaScript: the first frame, then the rest of the words in plain rows. */
+  @media (scripting: none) {
+    .film { height: auto; background: var(--night); }
+    .film-stage { position: relative; height: auto; padding-top: 100svh; }
+    .film-road, .film-pole, .film-set + .film-set { display: none; }
+    .film-set { inset: 0 0 auto; height: 100svh; overflow: hidden; }
+    .film-copy { top: var(--top); }
+    .film-copy + .film-copy { position: static; opacity: 1; pointer-events: auto; padding: 36px clamp(16px, 3vw, 48px); border-top: 2px solid rgba(255, 255, 255, 0.25); }
+    .film-call { bottom: auto; top: calc(100svh - 124px); }
+  }
+
+  /* ── What are we picking up? ──────────────────────────────────────────────── */
+  .loady {
+    --h: clamp(560px, 100svh - 76px, 1100px);
+    --pad: clamp(32px, 6svh, 72px);
+    --foot: clamp(146px, 20svh, 200px);
+    --u: min(100vw / 1340, (var(--h) - var(--pad) - var(--foot) - 108px) / 466);
+    --cx: 50vw;
+    --gl: calc(100% - var(--foot));
+    position: relative;
+    height: var(--h);
+    overflow: hidden;
+    background: linear-gradient(#2c3a1c calc(100% - var(--foot)), #9a948a 0);
+    color: #fff;
+  }
+  .loady canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.5s linear; }
+  .loady[data-rolling] canvas { opacity: 1; }
+  .loady-set, .loady-rig { position: absolute; inset: 0; }
+  .loady-set img { position: absolute; max-width: none; height: auto; }
+  .loady[data-rolling] .film-still { opacity: 0; }
+  .loady-letter { transform-origin: 26% 90%; animation: loady-drop 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  @keyframes loady-drop { from { opacity: 0; transform: translate3d(0, -46px, 0); } 70% { transform: translate3d(0, 3px, 0); } }
+  .loady-form { position: absolute; z-index: 2; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; padding: var(--pad) clamp(16px, 3vw, 48px) clamp(20px, 3.4svh, 40px); }
+  .loady-form > * { pointer-events: auto; }
+  .loady-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; }
+  .loady-ask label { display: block; font-family: var(--font-display); font-style: italic; font-weight: 800; font-size: clamp(2.5rem, 5.3vw, 5.5rem); line-height: 0.95; letter-spacing: -0.012em; text-wrap: balance; }
+  .loady-ask input { flex: 1 1 340px; min-width: 0; max-width: 560px; height: 68px; padding: 0 18px; background: #fff; color: var(--night); border-radius: 4px; font: 700 1.625rem/1 var(--font-display); }
+  .loady-ask input::placeholder { color: #66656b; font-weight: 600; }
+  .loady-do { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+  .loady-do p { flex-basis: 100%; font-weight: 700; font-size: 1.0625rem; color: var(--night); }
+  .loady-do p a { display: inline-block; padding-block: 4px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .loady .film-shade { height: 58%; }
+  @media (max-width: 1023px) {
+    .loady { --h: 760px; --u: min(100vw / 1010, 0.78px); --foot: 168px; }
+    .loady-ask label { flex-basis: 100%; }
+    .loady-ask input { flex-basis: 100%; }
+  }
+  @media (max-width: 767px) {
+    /* Deck right under the box, so the letters still show with the keyboard open. */
+    .loady { --h: 640px; --pad: 36px; --u: min(100vw / 800, 0.52px); --cx: calc(50vw - var(--u) * 254); --foot: 252px; }
+    .loady-do .tg-btn { width: 100%; }
+    .loady-do p { font-size: 1rem; }
+  }
+  @media (max-width: 379px) { .loady { --h: 680px; } }
+  @media (prefers-reduced-motion: reduce) { .loady-letter { animation: none; } .loady canvas { display: none; } }
+
+  /* ── A still frame from the film, at the top of service and town pages (Frame.tsx) ── */
+  .frame {
+    --u: calc(100vw / 1000);
+    --foot: 44px;
+    --cx: calc(100vw - var(--u) * 655);
+    --gl: calc(100% - var(--foot));
+    position: relative;
+    overflow: hidden;
+    padding-bottom: calc(var(--u) * 466 + var(--foot) + 20px);
+    background: var(--sky);
+    color: #fff;
+  }
+  .frame-set { position: absolute; inset: 0; }
+  .frame-set img { position: absolute; max-width: none; height: auto; }
+  /* the blurred road is drawn bigger than the truck so it fills the page */
+  .frame .film-still { --u: max(100vw / 1180, 1px); }
+  .frame .loady-letter { animation: none; }
+  .frame .film-shade { height: 100%; background: linear-gradient(rgba(6, 9, 5, 0.8), rgba(6, 9, 5, 0.62) 58%, transparent 88%); }
+  .frame-in { position: relative; z-index: 20; padding: 20px clamp(16px, 3vw, 48px) 0; }
+  .frame-blue { background: var(--peterbilt); }
+  .frame-wrecker { position: absolute; right: -4vw; bottom: -2vw; width: 80vw; height: auto; }
+  .frame-blue { padding-bottom: 52vw; }
+  @media (min-width: 1024px) {
+    .frame { --u: calc(100vw / 2400); --foot: 56px; --cx: 71vw; display: grid; align-items: center; min-height: max(540px, 100vw * 466 / 2400 + 190px); padding-bottom: 0; }
+    .frame .film-shade { background: linear-gradient(90deg, rgba(6, 9, 5, 0.84), rgba(6, 9, 5, 0.66) 40%, rgba(6, 9, 5, 0.1) 62%, transparent); }
+    .frame-in { padding-block: 28px 64px; width: 100%; }
+    .frame-in > * { max-width: 47vw; }
+    .frame-wrecker { right: 1vw; bottom: -1.4vw; width: 43vw; }
+  }
+
+  /* ── Property managers: the wrecker on Peterbilt blue ─────────────────────── */
+  .spot { position: relative; overflow: hidden; background: var(--peterbilt); color: #fff; }
+  .spot-in { position: relative; display: grid; gap: 10px 3vw; align-items: end; padding-block: clamp(52px, 7vw, 112px) 0; }
+  .spot h2 { font-family: var(--font-display); font-style: italic; font-weight: 800; font-size: clamp(3.4rem, 11.4vw, 12rem); line-height: 0.86; letter-spacing: -0.018em; text-wrap: balance; }
+  .spot-copy { padding-bottom: clamp(28px, 5vw, 84px); }
+  .spot-copy p { font-size: clamp(1.125rem, 1.6vw, 1.5rem); line-height: 1.42; font-weight: 500; max-width: 30ch; margin-block: 18px 20px; text-wrap: pretty; }
+  .spot img { width: 100%; height: auto; }
+  @media (min-width: 900px) {
+    .spot-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+    .spot h2 { grid-column: 1 / -1; position: relative; z-index: 0; }
+    .spot-truck { position: relative; z-index: 1; margin-top: -5.4vw; margin-bottom: -2.5vw; margin-right: -2vw; }
+  }
+  @media (max-width: 899px) { .spot-truck { margin: -6px -16px -14px; } .spot-copy { padding-bottom: 6px; } }
+}

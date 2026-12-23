@@ -15,7 +15,7 @@ export function openText(message: string) {
  * with a map pin in it. If location is denied or unavailable it calls instead,
  * and says so. The most-tapped lead button on the site.
  */
-export default function SendLocation({ className = '', label = 'Text my location' }: { className?: string; label?: string }) {
+export default function SendLocation({ className = '', label = 'Text my location', vehicle = '' }: { className?: string; label?: string; vehicle?: string }) {
   const [state, setState] = useState<'idle' | 'locating' | 'success' | 'calling'>('idle');
 
   const send = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -40,7 +40,7 @@ export default function SendLocation({ className = '', label = 'Text my location
         // Tell them what happens next before their messages app opens
         setState('success');
         setTimeout(() => {
-          openText(`I need a tow! My exact location is: ${pin}`);
+          openText(`I need a tow!${vehicle ? ` It’s a ${vehicle}.` : ''} My exact location is: ${pin}`);
           // Keep the "press Send" reminder up for when they switch back to the page
           setTimeout(() => setState('idle'), 15000);
         }, 1200);

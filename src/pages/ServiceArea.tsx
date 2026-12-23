@@ -1,10 +1,11 @@
 import React from 'react';
 import { useParams, Navigate, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Phone, MapPin, Truck, Zap, AlertTriangle, Car, ArrowLeft, ChevronDown, Clock, Shield, Star } from 'lucide-react';
+import { Phone, MapPin, ArrowLeft, ChevronDown, Clock, Shield, Star } from 'lucide-react';
 import SERVICE_AREAS, { type CityData } from '../data/serviceAreas';
 import Picture from '../components/Picture';
 import { MagneticLink } from '../effects';
+import Frame from '../film/Frame';
 
 /* ─── Constants ──────────────────────────────────────────────────────────── */
 
@@ -131,31 +132,29 @@ export default function ServiceArea() {
         <script type="application/ld+json">{JSON.stringify(buildBreadcrumbJsonLd(city))}</script>
       </Helmet>
 
+      {/* The town's own name, loaded on truck 22. */}
+      <Frame load={{ word: city.name }}>
       {/* ── Back Link ─────────────────────────────────────────────────────── */}
-      <div className="max-w-6xl mx-auto px-4 pt-6">
+      <div className="mb-8 lg:mb-10">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 font-mono text-xs font-bold text-white/70 hover:text-white transition-colors"
+          className="inline-flex items-center gap-2 font-mono text-xs font-bold text-white/90 hover:text-white transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Home
         </Link>
       </div>
-
-      {/* ── HERO ──────────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden border-b border-white/10">
-        <div className="relative z-10 max-w-6xl mx-auto px-4 py-16 md:py-28">
-          <p className="text-lg font-semibold text-white/80 mb-4">
+          <p className="text-lg font-semibold text-white mb-4">
             Open 24/7 in {city.name}, OR. {city.highway} corridor, {city.exitRef}.
           </p>
 
-          <h1 className="font-display text-[2.6rem] md:text-7xl italic font-extrabold tracking-tight leading-[0.95] mb-6">
+          <h1 className="font-display text-[clamp(2.4rem,4.3vw,5.25rem)] italic font-extrabold tracking-tight leading-[0.95] text-balance mb-6">
             24/7 Emergency Towing<br />
             &amp; Roadside Assistance<br />
             in <span className="text-[var(--horizon)]">{city.name}</span>, OR
           </h1>
 
-          <p className="font-mono text-sm md:text-base text-white/70 max-w-2xl mb-4">
+          <p className="font-mono text-base md:text-lg text-white/90 max-w-xl mb-4">
             {city.tagline}
           </p>
 
@@ -175,45 +174,36 @@ export default function ServiceArea() {
               target="_blank"
               rel="noopener noreferrer"
               id={`cta-directions-${city.slug}`}
-              className="inline-flex items-center justify-center gap-3 bg-white/5 text-white border border-white/15 px-8 py-5 rounded-2xl font-display font-bold text-lg hover:bg-white/10 transition-colors"
+              className="inline-flex items-center justify-center gap-3 bg-[var(--night)] text-white px-8 py-5 rounded-2xl font-display font-bold text-lg hover:bg-[var(--peterbilt)] transition-colors"
             >
               <MapPin className="w-5 h-5" />
               Get Directions
             </a>
           </div>
-        </div>
-      </section>
+      </Frame>
 
       {/* ── SERVICES GRID ─────────────────────────────────────────────────── */}
       <section className="border-b border-white/10">
         <div className="grid grid-cols-1 md:grid-cols-4">
           {[
             {
-              icon: Truck,
               title: 'Emergency Towing',
               desc: `Fast dispatch to ${city.name} — breakdowns, accidents, and disabled vehicles. No voicemail. No wait.`,
-              tag: '24/7',
               to: '/services/emergency-towing',
             },
             {
-              icon: AlertTriangle,
               title: 'Flatbed Towing',
               desc: `Zero-scratch flatbed transport for AWD, lowered, and luxury vehicles in the ${city.name} area.`,
-              tag: 'SAFE',
               to: '/services/flatbed-towing',
             },
             {
-              icon: Zap,
               title: 'Roadside Assistance',
               desc: `Jump starts, lockouts, tire changes, and fuel delivery across ${city.name} and surrounding corridors.`,
-              tag: 'FAST',
               to: '/services/roadside-assistance',
             },
             {
-              icon: Car,
               title: 'Accident Recovery',
               desc: `Professional accident towing and secure storage. We coordinate with law enforcement in ${city.name}.`,
-              tag: 'SECURE',
               to: '/services/accident-recovery',
             },
           ].map((s, i) => (
@@ -222,13 +212,7 @@ export default function ServiceArea() {
               to={s.to}
               className="block p-6 md:p-10 border-b md:border-b-0 md:border-r border-white/10 last:border-r-0 last:border-b-0 group hover:bg-white/[0.03] transition-colors"
             >
-              <div className="flex justify-between items-center mb-6">
-                <div className="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center group-hover:bg-[var(--blue)]/20 transition-colors">
-                  <s.icon className="w-6 h-6 text-[var(--horizon)]" />
-                </div>
-                <span className="font-mono text-xs text-white/70 ">{s.tag}</span>
-              </div>
-              <h3 className="font-sans text-xl font-bold mb-3 group-hover:text-[var(--horizon)] transition-colors">
+              <h3 className="font-display italic text-2xl lg:text-3xl font-extrabold mb-3 group-hover:text-[var(--horizon)] transition-colors">
                 {s.title}
               </h3>
               <p className="font-mono text-sm text-white/70 leading-relaxed">

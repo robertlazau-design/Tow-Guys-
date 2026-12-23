@@ -10,7 +10,6 @@ import SERVICE_AREAS from './data/serviceAreas';
 import SERVICES from './data/services';
 import MobileMenu from './components/MobileMenu';
 import SendLocation from './components/SendLocation';
-import { usePageEffects } from './effects';
 
 const TEL = 'tel:9712227994';
 
@@ -22,7 +21,7 @@ const Header = ({ isMenuOpen, openMenu }: { isMenuOpen: boolean; openMenu: () =>
   const { pathname } = useLocation();
   const link = (active: boolean) => `tg-nav ${active ? 'tg-nav-on' : ''}`;
   return (
-    <header className="tg-header">
+    <header className={`tg-header ${pathname === '/' ? 'tg-header-film' : ''}`}>
       <Link to="/" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="shrink-0">
         <Logo className="h-8 md:h-10" />
       </Link>
@@ -78,35 +77,17 @@ const Footer = () => (
   </footer>
 );
 
-/**
- * Call and Text my location, pinned to the bottom on phones. On the home page
- * it waits until the hero's own copies of these buttons have scrolled away.
- */
-const PhoneBar = () => {
-  const { pathname } = useLocation();
-  const [tucked, setTucked] = useState(pathname === '/');
-  useEffect(() => {
-    const hero = document.querySelector('[data-hero-actions]');
-    if (!hero || typeof IntersectionObserver === 'undefined') {
-      setTucked(false);
-      return;
-    }
-    const io = new IntersectionObserver(([entry]) => setTucked(entry.isIntersecting));
-    io.observe(hero);
-    return () => io.disconnect();
-  }, [pathname]);
-  return (
-    <div data-spot="mobile-bar" className={`tg-bar md:hidden ${tucked ? 'tg-bar-tucked' : ''}`}>
-      <a href={TEL} className="tg-btn tg-btn-call"><Phone className="w-5 h-5" /> Call</a>
-      <SendLocation className="tg-btn-white" />
-    </div>
-  );
-};
+/** Call and Text my location, pinned to the bottom on phones, on every page. */
+const PhoneBar = () => (
+  <div data-spot="mobile-bar" className="tg-bar md:hidden">
+    <a href={TEL} className="tg-btn tg-btn-call"><Phone className="w-5 h-5" /> Call now</a>
+    <SendLocation className="tg-btn-white" />
+  </div>
+);
 
 export default function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { pathname } = useLocation();
-  usePageEffects();
   useEffect(() => setIsMenuOpen(false), [pathname]);
 
   return (

@@ -6,10 +6,21 @@ import SERVICES, { type ServiceData } from '../data/services';
 import SERVICE_AREAS from '../data/serviceAreas';
 import Picture from '../components/Picture';
 import { MagneticLink } from '../effects';
+import Frame, { type FrameLoad } from '../film/Frame';
 
 const PHONE      = '(971) 222-7994';
 const PHONE_HREF = 'tel:9712227994';
 const SITE_URL   = 'https://www.towguysgresham.com';
+
+/** Which frame of the film each service page opens on. */
+const FRAMES: Record<string, FrameLoad> = {
+  'emergency-towing': 'night',
+  'flatbed-towing': 'dig',
+  'roadside-assistance': 'night',
+  'accident-recovery': 'police',
+  'junk-car-removal': { word: 'JUNK CAR' },
+  'private-property-impound': 'wrecker',
+};
 
 function buildServiceJsonLd(service: ServiceData) {
   const pageUrl = `${SITE_URL}/services/${service.slug}`;
@@ -96,27 +107,24 @@ export default function ServicePage() {
         <script type="application/ld+json">{JSON.stringify(buildBreadcrumbJsonLd(service))}</script>
       </Helmet>
 
-      <nav aria-label="Breadcrumb" className="max-w-6xl mx-auto px-4 pt-6">
+      <Frame load={FRAMES[service.slug] ?? 'night'}>
+      <nav aria-label="Breadcrumb" className="flex items-center mb-8 lg:mb-10">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 font-mono text-xs font-bold text-white/70 hover:text-white transition-colors"
+          className="inline-flex items-center gap-2 font-mono text-xs font-bold text-white/90 hover:text-white transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           Home
         </Link>
-        <span className="font-mono text-xs text-white/70 mx-2">/</span>
-        <span className="font-mono text-xs font-bold text-white/70">{service.name}</span>
+        <span className="font-mono text-xs text-white/90 mx-2">/</span>
+        <span className="font-mono text-xs font-bold text-white/90">{service.name}</span>
       </nav>
+          <p className="text-lg font-semibold text-white mb-4">Open 24/7 in Gresham, OR</p>
 
-      {/* ── HERO ──────────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden border-b border-white/10">
-                <div className="relative z-10 max-w-6xl mx-auto px-4 py-14 md:py-24">
-          <p className="text-lg font-semibold text-white/80 mb-4">Open 24/7 in Gresham, OR</p>
-
-          <h1 className="font-display text-[2.6rem] md:text-7xl italic font-extrabold tracking-tight leading-[0.95] mb-6 max-w-4xl">
+          <h1 className="font-display text-[clamp(2.6rem,4.7vw,5.5rem)] italic font-extrabold tracking-tight leading-[0.95] text-balance mb-6">
             {service.headline}
           </h1>
-          <p className="font-mono text-sm md:text-base text-white/70 max-w-2xl leading-relaxed">
+          <p className="font-mono text-base md:text-lg text-white/90 max-w-xl leading-relaxed">
             {service.intro}
           </p>
 
@@ -130,8 +138,7 @@ export default function ServicePage() {
               Call Now: {PHONE}
             </MagneticLink>
           </div>
-        </div>
-      </section>
+      </Frame>
 
       {/* ── PHOTOS ────────────────────────────────────────────────────────── */}
       <section className="border-b border-white/10">
