@@ -19,42 +19,56 @@ The website for Tow Guys 24HR Roadside, a 24/7 towing company in Gresham, Oregon
 
 | File | What's in it |
 | --- | --- |
-| `src/App.tsx` | App shell, header, footer and the home page |
+| `src/App.tsx` | App shell: header, footer, phone bar, routes |
+| `src/pages/Home.tsx` | The home page |
 | `src/pages/ServicePage.tsx` | The six service pages (`/services/<slug>`) |
 | `src/pages/ServiceArea.tsx` | The town pages (`/towing/<town>`) |
 | `src/data/services.ts`, `src/data/serviceAreas.ts` | Content and SEO text for those pages |
-| `src/effects.tsx` | Motion effects (see below) |
-| `src/index.css` | Brand tokens and effect styles (`tg-` classes) |
+| `src/road/` | The road, Truck 22 and what scrolling does (see below) |
+| `src/index.css` | Color tokens, buttons, header, footer, blog styles |
 
-## Brand
+## Design: "On the way" (Dec 2026)
 
-- Colors are CSS variables in `src/index.css`: `--blue` `#0055ff`, `--orange` `#ff5500`, `--bg` and `--fg` (white/black, swapped by the `.dark` class on the app root).
-- Type: Space Grotesk (`font-display`) for headings, Inter for body text, JetBrains Mono (`font-mono`) for labels and small text.
+The home page is one road seen from above, and scrolling drives it. The visitor is in the right lane with the phone number painted on the pavement in front of them; Truck 22 comes toward them in the other lane. It leaves the first screen, winches up a stalled car, rides along past the services, under an overpass and past the towns. Then the white wrecker clears a reserved parking spot, the reviews are a crosswalk, and the page ends at the yard. Service and town pages open on the same road, with the page's own words painted in the lane.
+
+- **Everything is sized in metres.** `--m` in `src/road/road.css` is how many pixels one metre gets. Trucks, lanes, stalls and spacing all use it. `--cl` is where the double yellow line runs; `--lane` is the middle of the truck's lane.
+- **Colors:** asphalt, road-paint white (`--paint`), center-line yellow (`--yellow`), concrete, and the truck's own blue. `--orange` `#ff5500` is only for calling and texting; text on it is `--ink`, because white fails contrast.
+- **Type:** "Tow Guys Pavement" (`.paint` for worn white paint on asphalt, `.stencil` for ink on concrete) is Overpass stretched the way letters are painted on a road. It has capitals, numbers and basic punctuation only. Overpass itself is for everything you read. Both are self-hosted with their license.
+- **`Fit`** sizes each painted line to fill the lane on phones, using letter widths in `src/road/letters.ts`, so it's right in the HTML before any script runs.
+- **Shapes:** square corners. No pills, glows, tickers, icon tiles or gradient text.
+- **Pictures:** the trucks and cars are 3D models rendered from above (`tools/road`). Truck 22 is modeled on the real one. Job photos are Tow Guys' own; don't use stock.
+- **Review count** (4.9, 69 reviews) was read from Google on Dec 22, 2026. It's in `src/pages/Home.tsx`, twice.
+- The other two redesigns from December are on the branches `redesign-24-hours` and `redesign-one-take`.
+
+## The road (`src/road`)
+
+| File | What's in it |
+| --- | --- |
+| `Truck.tsx` | Truck 22 in layers (shadow, chassis, deck, load, cab), and the four loads with their sizes |
+| `drive.ts` | What scrolling adds: the hero truck pulls away, the deck loads, the truck leaves after the last town, the wrecker clears the spot |
+| `RoadTop.tsx` | The first screen of service and town pages |
+| `Verge.tsx` | Grass and firs, only at 1100px and wider |
+| `Fit.tsx`, `letters.ts` | Painted lines that fill their lane |
+| `road.css`, `pages.css` | Styles. Both are imported at the top of `index.css`, right after Tailwind |
+
+- The driving itself is CSS `position: sticky` on `.ride-in`, so the truck can't jitter and it works without JavaScript. Don't replace it with script.
+- Without JavaScript or with reduced motion, every truck is parked and loaded, and the wrecker is hidden.
+- Truck pictures are 3.5 m by 9.8 m and share one frame. A new load needs its edges in metres added to `LOADS`.
 
 ## Motion rules (the Golden Boy kit, same as RobertLazau.com)
 
-- **What to animate:** only `transform` and `opacity`, plus small paint-only touches (a text color glint, a card light). Never animate layout.
-- **Easing:** `--tg-ease-cut` (`cubic-bezier(0.76, 0, 0.24, 1)`) for things that open or close.
+- **What to animate:** only `transform` and `opacity`. Never animate layout.
 - **Reduce motion:** every effect needs a `prefers-reduced-motion` fallback that shows the finished state.
 - **Mouse-only effects:** put them behind `(hover: hover) and (pointer: fine)`.
-- **Text:** keep all of it in the prerendered HTML. Never hide content until JavaScript runs, and never hide something that was already on screen at load.
+- **Text:** keep all of it in the prerendered HTML, readable by screen readers and without JavaScript. Never hide something that was already on screen at load.
 - **The phone number comes first.** Nothing may delay or hide it; people calling may be stranded.
 - **Libraries:** don't add animation libraries. `motion` is already in the bundle.
 - **Phones:** nothing may make the page scroll sideways (`scrollWidth` must equal the viewport width).
 
-## Effects in `src/effects.tsx` (styles in `index.css`)
-
-| Effect | Where | What it does |
-| --- | --- | --- |
-| `.tg-glint` / `.tg-sweep-text` | Home: the big phone number | The number catches the light once after load: each digit glints in turn on desktop, one sweep on phones. Readable from the first frame. |
-| `Letterbox` | Home: the "Gresham, Oregon" photo band | Widescreen bars open the first time it scrolls into view. If the band already peeks into the first screen on load, it stays as is. |
-| `MagneticLink` | "Call Now" buttons: home hero, service pages, town pages | The button leans toward the cursor. |
-| `usePageEffects` + `.tg-glow` | Home: the four service tiles and the review cards | A soft light follows the mouse: white on the tiles (over their blue hover fill), blue on the review cards. |
-
 ## Lead events and Speed Insights
 
-- `src/leadEvents.ts` counts leads as Vercel Web Analytics custom events (Pro plan): `Call Click`, `Text Click`, `Email Click` and `Directions Click`, from one click listener started in `src/main.tsx`. `App.tsx` also sends `Send Location Click` and `Junk Car Quote Click`.
-- Each event has two properties at most (Pro's limit): `page` and `spot`. `spot` comes from the nearest `data-spot` attribute (`big-number`, `hero`, `bottom`, `mobile-bar`, `menu`), else `header`, `footer`, the section id, or `page`. Give a new call button a `data-spot` if you want it counted on its own.
+- `src/leadEvents.ts` counts leads as Vercel Web Analytics custom events (Pro plan): `Call Click`, `Text Click`, `Email Click` and `Directions Click`, from one click listener started in `src/main.tsx`. `SendLocation.tsx` sends `Send Location Click` and `JunkQuote.tsx` sends `Junk Car Quote Click`, both with a `spot` since Dec 2026.
+- Each event has two properties at most (Pro's limit): `page` and `spot`. `spot` comes from the nearest `data-spot` attribute (`big-number`, `hero`, `bottom`, `mobile-bar`, `menu`), else `header`, `footer`, the section id, or `page`. The number painted on the road is `big-number`; the picker's button is `pickup`. Give a new call button a `data-spot` if you want it counted on its own.
 - Never put names, phone numbers, plates or message text in an event.
 - Speed Insights (`<SpeedInsights />` in `src/main.tsx`) records real visitors' load speed. It has to be switched on for the project in Vercel too.
 

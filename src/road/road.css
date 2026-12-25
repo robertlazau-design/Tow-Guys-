@@ -1,0 +1,326 @@
+/* ─── "On the way" (Dec 2026) ─────────────────────────────────────────────────
+   The page is one road seen from above. --m is one metre; the trucks, lanes and
+   parking stalls are all sized from it. --cl is where the double yellow runs. */
+
+@font-face { font-family: "Tow Guys Pavement"; font-weight: 800; font-display: swap; src: url("/fonts/pavement.woff2") format("woff2"); }
+
+:root {
+  --m: min(11.8vw, 7.4svh);
+  --cl: 41vw;
+  --lane: 20.5vw;
+  --head: 64px;
+  --gut: 14px;
+  --edge: 14px;
+  --asphalt: #2b2c2e;
+  --paint: #f1f0ea;
+  --yellow: #f3b31c;
+  --concrete: #b4b5b1;
+  --ink: #131416;
+  --orange: #ff5500;
+  --truck: #1f6fd6;
+}
+@media (min-width: 700px) {
+  :root { --m: min(6.4vw, 8svh); --cl: 34vw; --lane: 18.5vw; --gut: 28px; --edge: 32px; }
+}
+@media (min-width: 1100px) {
+  :root { --m: min(5vw, 8.2svh); --cl: 30vw; --lane: 18.4vw; --head: 76px; --gut: 44px; --edge: max(110px, 9vw); }
+}
+/* a phone on its side */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root { --m: 9svh; --cl: 26vw; --lane: 13vw; --head: 56px; --edge: 24px; }
+}
+
+/* ── The road ─────────────────────────────────────────────────────────────── */
+.road, .asphalt {
+  position: relative;
+  isolation: isolate;
+  color: var(--paint);
+  background: var(--asphalt) url("/road/asphalt.webp") 0 0 / 420px;
+  overflow-x: clip;
+}
+/* tire-dark wheel paths, the double yellow, and the edge lines */
+.line { position: relative; }
+.line::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  --y: calc(var(--m) * 0.1);
+  --w: calc(var(--m) * 0.62);
+  --c1: calc(var(--lane) - var(--m) * 0.9);
+  --c2: calc(var(--lane) + var(--m) * 0.9);
+  background:
+    linear-gradient(90deg, transparent calc(var(--cl) - var(--y) * 1.5), var(--yellow) 0 calc(var(--cl) - var(--y) * 0.5), transparent 0 calc(var(--cl) + var(--y) * 0.5), var(--yellow) 0 calc(var(--cl) + var(--y) * 1.5), transparent 0),
+    linear-gradient(90deg, transparent calc(var(--c1) - var(--w)), rgb(0 0 0 / 0.26) var(--c1), transparent calc(var(--c1) + var(--w)), transparent calc(var(--c2) - var(--w)), rgb(0 0 0 / 0.26) var(--c2), transparent calc(var(--c2) + var(--w)));
+}
+@media (min-width: 1100px) {
+  /* room for the shoulders: curb and grass on both sides */
+  .line::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    --s: calc(var(--lane) - var(--m) * 2.05);
+    --r: calc(100% - var(--edge) + 34px);
+    background:
+      linear-gradient(90deg, transparent calc(var(--s) + 0px), var(--paint) 0 calc(var(--s) + 7px), transparent 0 calc(var(--r) - 27px), var(--paint) 0 calc(var(--r) - 20px), transparent 0);
+  }
+}
+.verge { display: none; }
+@media (min-width: 1100px) {
+  .verge { display: block; position: absolute; inset: 0; z-index: 1; overflow: clip; pointer-events: none; --s: calc(var(--lane) - var(--m) * 2.05); }
+  .verge i { position: absolute; inset-block: 0; background: url("/road/grass.webp") 0 0 / 420px; border: 0 solid #8d8f8c; }
+  .verge i:first-child { left: 0; width: calc(var(--s) - 24px); border-right-width: 11px; box-shadow: 3px 0 5px rgb(0 0 0 / 0.5); }
+  .verge i:nth-child(2) { right: 0; width: calc(var(--edge) - 62px); border-left-width: 11px; box-shadow: inset 4px 0 5px rgb(0 0 0 / 0.3); }
+  .fir { position: absolute; max-width: none; }
+  .fir-1 { width: calc(10 * var(--m)); height: calc(11.2 * var(--m)); }
+  .fir-2 { width: calc(8 * var(--m)); height: calc(8.6 * var(--m)); }
+  .fir-1.fir-l { left: calc(-3.1 * var(--m)); }
+  .fir-2.fir-l { left: calc(-2.1 * var(--m)); }
+  .fir-1.fir-r { left: calc(100% - 3 * var(--m)); }
+  .fir-2.fir-r { left: calc(100% - 2.6 * var(--m)); }
+}
+.lane { padding-left: calc(var(--cl) + var(--gut)); padding-right: var(--edge); }
+/* words sit above the truck's shadow, so it never dims them */
+.lane > * { position: relative; z-index: 3; }
+
+/* ── Lettering ────────────────────────────────────────────────────────────── */
+.paint, .stencil {
+  font-family: "Tow Guys Pavement", "Arial Narrow", sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1.66;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+.paint {
+  color: var(--paint);
+  -webkit-mask: url("/road/worn.webp") 0 0 / 520px;
+  mask: url("/road/worn.webp") 0 0 / 520px;
+}
+/* one painted line, sized to its lane on phones */
+.fit { display: block; width: max-content; font-size: calc((100vw - var(--cl) - var(--gut) - var(--edge) - var(--less, 0px)) / var(--w)); }
+@media (min-width: 700px) { .fit { display: inline; font-size: inherit; } }
+.go { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; font-size: 1.125rem; border-bottom: 3px solid currentColor; }
+
+/* ── Truck 22 ─────────────────────────────────────────────────────────────── */
+.truck { position: relative; width: calc(3.5 * var(--m)); height: calc(9.8 * var(--m)); transform-origin: 50% 33%; pointer-events: none; }
+.truck img, .lot-stage img { display: block; max-width: none; }
+.truck > img, .t-bed, .t-bed > img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.truck .t-shadow, .truck .t-bedshadow { left: calc(-0.85 * var(--m)); top: calc(-0.05 * var(--m)); width: calc(6.8 * var(--m)); height: calc(11.2 * var(--m)); opacity: 0.8; }
+.t-bed { transform-origin: 50% 63%; }
+.t-bedshadow { visibility: hidden; }
+.is-open .t-bedshadow { visibility: visible; }
+.t-load { position: absolute; }
+.t-load img { width: 100%; height: 100%; }
+.t-load .t-straps { position: absolute; inset: 0; transition: opacity 0.2s; }
+.is-live .ride .t-load:not(.is-on) .t-straps { opacity: 0; }
+.t-cable { position: absolute; left: calc(1.75 * var(--m) - 1px); top: 0; width: 2px; height: calc(1 * var(--m)); transform-origin: 50% 0; background: #b9bdc2; opacity: 0; }
+
+.is-live :is(.hero-truck, .ride .truck, .t-bed, .t-load, .lot-job) { will-change: transform; }
+
+/* working lights */
+.t-beacon { position: absolute; left: calc(0.95 * var(--m)); top: calc(4.98 * var(--m)); width: calc(1.6 * var(--m)); height: calc(0.27 * var(--m)); opacity: 0; }
+.t-beacon b { position: absolute; top: 50%; width: calc(3.4 * var(--m)); height: calc(3.4 * var(--m)); margin: calc(-1.7 * var(--m)); border-radius: 50%; background: radial-gradient(circle, rgb(255 236 190 / 0.95) 0 6%, rgb(255 160 30 / 0.55) 14%, rgb(255 120 0 / 0.18) 38%, transparent 68%); mix-blend-mode: screen; }
+.t-beacon b:first-child { left: 22%; }
+.t-beacon b:last-child { left: 78%; }
+.t-hazards b { position: absolute; width: calc(1.1 * var(--m)); height: calc(1.1 * var(--m)); margin: calc(-0.55 * var(--m)); border-radius: 50%; background: radial-gradient(circle, rgb(255 226 170) 0 8%, rgb(255 140 0 / 0.75) 20%, rgb(255 110 0 / 0.2) 48%, transparent 70%); opacity: 0; }
+.t-hazards b:nth-child(1) { left: 17%; top: 12%; }
+.t-hazards b:nth-child(2) { left: 56%; top: 12%; }
+.t-hazards b:nth-child(3) { left: 15%; top: 86%; }
+.t-hazards b:nth-child(4) { left: 58%; top: 86%; }
+.t-load-pickup .t-hazards b:nth-child(1) { left: 14%; }
+.t-load-pickup .t-hazards b:nth-child(2) { left: 56%; }
+@media (prefers-reduced-motion: no-preference) {
+  .is-working .t-beacon { opacity: 1; }
+  .is-working .t-beacon b { animation: tg-strobe 1.1s steps(1) infinite; }
+  .is-working .t-beacon b:last-child { animation-delay: -0.55s; }
+  .is-live .ride .t-load:not(.is-on) .t-hazards b { animation: tg-hazard 0.9s steps(1) infinite; }
+}
+@keyframes tg-strobe { 0%, 24% { opacity: 1; } 12%, 36%, 100% { opacity: 0; } }
+@keyframes tg-hazard { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+/* ── First screen: the number in your lane, the truck in the other ─────────── */
+.hero { position: relative; min-height: calc(100svh - var(--head)); }
+.hero-truck { position: absolute; z-index: 2; left: calc(var(--lane) - 1.75 * var(--m)); top: max(10px, calc((100svh - var(--head) - 80px - 9.8 * var(--m)) / 2)); }
+.hero-in { position: relative; z-index: 3; display: flex; flex-direction: column; gap: 18px; padding: 18px var(--edge) 100px calc(var(--cl) + var(--gut)); min-height: inherit; }
+.hero h1 { font-size: clamp(1rem, 4.4vw, 1.25rem); font-weight: 700; line-height: 1.24; text-wrap: pretty; }
+.hero-proof { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; font-weight: 600; font-size: clamp(0.875rem, 4.1vw, 1rem); line-height: 1.35; }
+.hero-proof a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.hero-call { display: none; }
+.hero-number { display: flex; flex-direction: column; justify-content: center; gap: 0.18em; font-size: min(22.4vw, (100svh - 304px) / 4.95); line-height: 1.52; letter-spacing: 0; width: fit-content; }
+.hero-number i { display: none; }
+
+@media (min-width: 700px) {
+  /* 222-7994 fills the lane, 4.8 letters wide */
+  .hero { --num: min((100vw - var(--cl) - var(--gut) - var(--edge) - 14px) / 4.8, 23svh); }
+  .hero-in { justify-content: center; padding-block: 24px 40px; }
+  .hero-top { display: grid; justify-items: start; }
+  .hero-proof { flex-direction: row; flex-wrap: wrap; gap: 4px 22px; }
+  .hero-call { display: inline-flex; margin-top: 22px; }
+  .hero-number { display: grid; grid-template-columns: auto auto auto; column-gap: 0; row-gap: 0.2em; justify-content: start; font-size: var(--num); }
+  .hero-number i { display: block; font-style: normal; }
+  .hero-number span:first-child { grid-column: 1; }
+  .hero-number i:nth-child(2) { display: none; }
+  .hero-number span:nth-child(3) { grid-row: 2; }
+  .hero-number i:nth-child(4), .hero-number span:nth-child(5) { grid-row: 2; }
+  .hero h1 { font-size: clamp(1.25rem, 2vw, 1.9rem); max-width: 22em; }
+}
+@media (orientation: landscape) and (max-height: 500px) { .hero .hero-call { display: none; } .hero h1 { font-size: 1.125rem; } }
+@media (min-width: 1100px), (orientation: landscape) and (max-height: 500px) {
+  /* 971 with the words beside it, then 222-7994 underneath */
+  .hero-top { position: absolute; z-index: 2; left: calc(var(--cl) + var(--gut) + var(--num) * 1.62); right: var(--edge); top: calc(50% - var(--num) * 1.62 - 20px); }
+}
+
+/* ── The stalled car ──────────────────────────────────────────────────────── */
+.route { position: relative; }
+.ride { position: absolute; z-index: 2; left: calc(var(--lane) - 1.75 * var(--m)); top: calc(13.6 * var(--m)); bottom: 0; pointer-events: none; }
+.ride-in { position: sticky; top: calc(var(--head) + max(6px, (100svh - var(--head) - 9.8 * var(--m)) / 2)); }
+@media (max-width: 767px) { .ride-in { top: calc(var(--head) + max(6px, (100svh - var(--head) - 80px - 9.8 * var(--m)) / 2)); } }
+.stage { min-height: calc(24.5 * var(--m)); }
+.stage-in { position: sticky !important; top: calc(var(--head) + 24px); padding-block: 24px; }
+.stage legend { line-height: 1.62; padding-top: 2px; }
+.picks { display: grid; gap: 8px; margin: 18px 0; }
+.picks label { position: relative; display: block; cursor: pointer; }
+.picks input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.picks span { display: flex; align-items: center; min-height: 48px; padding: 4px 14px; border: 3px solid var(--paint); font-weight: 700; font-size: 1.125rem; line-height: 1.1; transition: background-color 0.12s, color 0.12s; }
+.picks input:checked + span { background: var(--paint); color: var(--ink); }
+.picks input:focus-visible + span { outline: 3px solid var(--yellow); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .picks label:hover input:not(:checked) + span { background: rgb(241 240 234 / 0.16); } }
+.stage .btn { width: 100%; padding-inline: 8px; font-size: clamp(0.9375rem, 4.6vw, 1.1875rem); }
+.stage-note { margin-top: 12px; font-size: 1rem; line-height: 1.35; }
+@media (min-width: 700px) {
+  .stage legend { font-size: min(8vw, 15svh); }
+  .stage legend .fit { display: block; }
+  .picks { grid-template-columns: repeat(4, auto); justify-content: start; gap: 10px; margin: 28px 0 22px; }
+  .picks span { min-height: 56px; padding-inline: 22px; font-size: 1.25rem; }
+  .stage .btn { width: auto; padding-inline: 26px; }
+}
+@media (min-width: 700px) and (max-width: 1099px) { .picks { grid-template-columns: repeat(2, auto); } }
+
+/* ── What we do ───────────────────────────────────────────────────────────── */
+.services { padding-block: calc(1.5 * var(--m)) calc(2.5 * var(--m)); }
+.services li + li { margin-top: clamp(40px, 6vw, 84px); }
+.services a { display: block; }
+.services h2 { transition: color 0.12s; }
+.services p { margin-top: 10px; font-size: 1.0625rem; font-weight: 500; line-height: 1.4; max-width: 30em; text-wrap: pretty; }
+@media (hover: hover) and (pointer: fine) { .services a:hover h2, .towns a:hover .paint { color: var(--yellow); } }
+@media (min-width: 700px) { .services h2 { font-size: clamp(2.6rem, 4.9vw, 7rem); } .services p { font-size: 1.25rem; } }
+
+/* text for a junk car quote */
+.junk { margin-top: 18px; width: 100%; max-width: 34em; }
+.junk label { display: block; font-weight: 700; margin-bottom: 6px; }
+.junk > div { display: grid; gap: 8px; }
+.junk input { width: 100%; min-height: 54px; padding: 4px 14px 0; font-size: 1.125rem; font-weight: 600; color: var(--ink); background: var(--paint); }
+.junk input::placeholder { color: #5d5e60; opacity: 1; }
+.junk .btn { min-height: 54px; padding-inline: 8px; font-size: clamp(0.9375rem, 4.6vw, 1.1875rem); }
+.junk p { margin-top: 8px; font-size: 1rem !important; }
+@media (min-width: 700px) { .junk > div { grid-template-columns: minmax(0, 1fr) auto; } .junk .btn { padding-inline: 22px; } }
+
+/* ── The overpass ─────────────────────────────────────────────────────────── */
+.over { position: relative; z-index: 3; color: var(--ink); background: var(--concrete) url("/road/concrete.webp") 0 0 / 420px; }
+/* its shadow on the road below, and on the truck */
+.over::after { content: ""; position: absolute; inset: 100% 0 auto; height: calc(1.7 * var(--m)); background: linear-gradient(rgb(0 0 0 / 0.72) 0 72%, transparent); pointer-events: none; }
+.over::before { content: ""; position: absolute; inset: auto 0 100%; height: calc(0.4 * var(--m)); background: linear-gradient(transparent, rgb(0 0 0 / 0.4)); pointer-events: none; }
+.over-in { position: relative; border-block: calc(0.34 * var(--m)) solid #d3d4d0; box-shadow: inset 0 calc(0.16 * var(--m)) 0 rgb(0 0 0 / 0.28), inset 0 1px 0 rgb(0 0 0 / 0.4); display: grid; }
+.over-copy { padding: clamp(28px, 5vw, 72px) max(16px, 3vw); display: grid; align-content: center; justify-items: start; gap: 18px; }
+.over-copy h2 { font-size: clamp(2rem, 10.2vw, 3rem); }
+.over-copy p { font-size: 1.1875rem; line-height: 1.45; font-weight: 500; max-width: 26em; }
+.over-photo { width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+@media (min-width: 900px) {
+  .over-in { grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); }
+  .over-photo { aspect-ratio: 16 / 11; }
+  .over-copy h2 { font-size: clamp(2.6rem, 4.1vw, 4.6rem); }
+}
+
+/* ── Towns ────────────────────────────────────────────────────────────────── */
+.towns { padding-block: calc(3 * var(--m)) calc(2.4 * var(--m)); }
+.towns-title { font-weight: 700; font-size: 1.25rem; line-height: 1.3; margin-bottom: 26px; color: var(--yellow); }
+.towns li + li { margin-top: 26px; }
+.towns a { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; }
+.towns { --less: 36px; }
+.towns .paint { transition: color 0.12s; }
+.towns small { grid-column: 1; font-size: 1rem; font-weight: 600; opacity: 0.86; }
+.turn { grid-column: 2; grid-row: 1; width: 22px; height: auto; color: var(--paint); opacity: 0.94; }
+@media (min-width: 700px) {
+  .towns .paint { font-size: clamp(2.6rem, 6vw, 8.4rem); white-space: nowrap; }
+  .towns a { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 28px; }
+  .towns small { grid-column: 2; font-size: 1.25rem; line-height: 1.3; text-wrap: balance; }
+  .turn { grid-column: 3; width: clamp(34px, 4.4vw, 64px); }
+  .towns li + li { margin-top: 34px; }
+}
+
+/* ── Someone in your spot? ────────────────────────────────────────────────── */
+.lot { position: relative; padding-top: clamp(48px, 7vw, 110px); }
+.lot-copy { padding-inline: max(16px, 3vw); display: grid; gap: 20px; }
+.lot-copy h2 { font-size: clamp(2.8rem, 15vw, 4.4rem); }
+.lot-copy p { font-size: 1.25rem; line-height: 1.4; font-weight: 500; max-width: 24em; margin-bottom: 10px; }
+@media (min-width: 900px) {
+  .lot-copy { grid-template-columns: auto minmax(0, 24em); justify-content: space-between; align-items: end; gap: 40px; }
+  .lot-copy h2 { font-size: clamp(4rem, 8.4vw, 9.4rem); max-width: 6.6em; }
+}
+.lot-stage { position: relative; height: calc(8 * var(--m)); margin-top: calc(0.8 * var(--m)); --stall: calc(2.75 * var(--m)); }
+.lot-lines { position: absolute; inset: 0 0 auto; height: calc(5 * var(--m)); border-top: calc(0.1 * var(--m)) solid var(--paint); background: repeating-linear-gradient(90deg, var(--paint) 0 calc(0.1 * var(--m)), transparent 0 var(--stall)) calc(50% + var(--stall) / 2 + 0.05 * var(--m)) 0; background: none; }
+.lot-lines::before { content: ""; position: absolute; inset: 0; left: calc(50% - 5.5 * var(--stall) - 0.05 * var(--m)); width: calc(11 * var(--stall) + 0.1 * var(--m)); background: repeating-linear-gradient(90deg, var(--paint) 0 calc(0.1 * var(--m)), transparent 0 var(--stall)); }
+.lot-car { position: absolute; top: calc(-0.35 * var(--m)); left: calc(50% + var(--i) * var(--stall) - 1.35 * var(--m)); width: calc(3.7 * var(--m)); height: calc(5.9 * var(--m)); }
+.lot-yours { position: absolute; left: 50%; top: calc(0.55 * var(--m)); width: var(--stall); margin-left: calc(var(--stall) / -2); text-align: center; display: grid; gap: calc(0.3 * var(--m)); }
+.lot-yours span { font-size: calc(0.86 * var(--m)); line-height: 1.7; color: var(--yellow); }
+.lot-job { position: absolute; inset: 0; z-index: 2; }
+.lot-wrecker { position: absolute; left: calc(50% - 1.55 * var(--m)); top: calc(3.7 * var(--m)); width: calc(4.35 * var(--m)); height: calc(9.3 * var(--m)); }
+.lot-wrecker img { width: 100%; height: 100%; }
+.lot-wrecker .t-beacon { left: calc(0.82 * var(--m)); top: calc(3.36 * var(--m)); width: calc(1.45 * var(--m)); }
+/* parked for good without the script: just the car, so nothing sits on the words below */
+.road:not(.is-live) .lot-wrecker { display: none; }
+.lot-stage { overflow-x: clip; }
+
+/* ── Reviews: a crosswalk ─────────────────────────────────────────────────── */
+.cross { position: relative; z-index: 1; padding-block: calc(1.2 * var(--m)) calc(2.4 * var(--m)); }
+.cross-head { padding-inline: max(16px, 3vw); display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 40px; margin-bottom: clamp(26px, 3.4vw, 52px); }
+.cross-head h2 { font-size: clamp(2.8rem, 15vw, 4.4rem); }
+.zebra { display: grid; grid-auto-flow: column; grid-auto-columns: min(76vw, 300px); gap: 30px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; padding-inline: 16px; scrollbar-width: none; }
+.zebra::-webkit-scrollbar { display: none; }
+.zebra blockquote { position: relative; scroll-snap-align: start; padding: 30px 20px 26px; display: flex; flex-direction: column; justify-content: space-between; gap: 22px; color: var(--ink); min-height: calc(7 * var(--m)); }
+.zebra blockquote::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paint);
+  /* chipped at the edges, clean where there are words */
+  --solid: linear-gradient(#000 0 0) 50% 50% / calc(100% - 26px) calc(100% - 34px) no-repeat;
+  -webkit-mask: var(--solid), url("/road/worn.webp") 0 0 / 640px; mask: var(--solid), url("/road/worn.webp") 0 0 / 640px; }
+.zebra blockquote:nth-child(even)::before { -webkit-mask-position: 50% 50%, 240px 330px; mask-position: 50% 50%, 240px 330px; }
+.zebra p { font-size: 1.125rem; line-height: 1.42; font-weight: 600; text-wrap: pretty; }
+.zebra footer { font-weight: 800; }
+@media (min-width: 1100px) {
+  .cross-head h2 { font-size: clamp(4rem, 8.4vw, 9.4rem); }
+  .zebra { grid-auto-columns: minmax(0, 1fr); gap: clamp(20px, 2.6vw, 48px); padding-inline: max(16px, 3vw); overflow: visible; }
+  .zebra blockquote { padding: 40px 18px 30px; min-height: min(58svh, 560px); }
+  .zebra p { font-size: clamp(1rem, 1.2vw, 1.25rem); }
+}
+
+/* ── The yard ─────────────────────────────────────────────────────────────── */
+.yard { position: relative; z-index: 3; color: var(--ink); background: #847f78 url("/road/gravel.webp") 0 0 / 420px; display: grid; scroll-margin-top: var(--head); }
+.yard-scene { position: relative; min-height: calc(16.2 * var(--m)); overflow: clip; }
+/* chain link along the back */
+.yard-scene::before { content: ""; position: absolute; inset: 0 0 auto; height: calc(0.5 * var(--m)); background: linear-gradient(#4a4b4c 0 3px, transparent 0), repeating-linear-gradient(90deg, #4a4b4c 0 4px, transparent 0 calc(1.8 * var(--m))), repeating-linear-gradient(45deg, rgb(60 62 64 / 0.75) 0 1px, transparent 0 7px), repeating-linear-gradient(-45deg, rgb(60 62 64 / 0.75) 0 1px, transparent 0 7px); }
+.yard-row { position: absolute; top: calc(0.35 * var(--m)); left: calc(-0.7 * var(--m)); display: flex; }
+.yard-row img { width: calc(3.7 * var(--m)); height: calc(5.9 * var(--m)); margin-right: calc(-0.95 * var(--m)); max-width: none; }
+.yard-row-2 { top: calc(16.4 * var(--m)); left: calc(-1.5 * var(--m)); }
+@media (max-width: 999px) { .yard-row-2 { display: none; } }
+.yard-truck { position: absolute; left: calc(0.4 * var(--m)); top: calc(6.1 * var(--m)); }
+.yard-car { position: absolute; left: calc(4.6 * var(--m)); top: calc(8.6 * var(--m)); width: calc(3.7 * var(--m)); height: calc(5.7 * var(--m)); max-width: none; transform: rotate(-9deg); }
+.pad { background: var(--concrete) url("/road/concrete.webp") 0 0 / 420px; padding: clamp(36px, 5vw, 80px) max(16px, 4vw); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.25), 0 0 0 calc(0.1 * var(--m)) rgb(0 0 0 / 0.16); }
+.pad h2 { font-size: clamp(2.8rem, 14vw, 4.4rem); }
+.pad-lead { font-size: 1.25rem; line-height: 1.4; font-weight: 500; margin: 14px 0 20px; max-width: 26em; }
+.pad-sign { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: 20% 56%; }
+.pad h3 { margin-top: 26px; font-weight: 800; font-size: 1.375rem; }
+.bring { margin: 8px 0 26px; border-top: 3px solid var(--ink); }
+.bring li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 20px; padding: 13px 0 11px; border-bottom: 3px solid var(--ink); font-weight: 700; font-size: 1.25rem; }
+.bring small { font-weight: 600; font-size: 1rem; }
+.bring li.bring-cash { background: var(--ink); color: var(--paint); padding-inline: 14px; }
+.pad-go { display: grid; gap: 10px; }
+.pad-ride { margin-top: 22px; font-size: 1.0625rem; }
+.pad-ride a { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; display: inline-block; padding: 8px 4px; }
+@media (min-width: 700px) { .pad-go { display: flex; } }
+@media (min-width: 1000px) {
+  .yard { grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); }
+  .pad h2 { font-size: clamp(4rem, 6.6vw, 7.4rem); }
+}

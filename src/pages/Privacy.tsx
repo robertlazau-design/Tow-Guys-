@@ -1,7 +1,7 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 
-const UPDATED = 'October 13, 2026';
+const UPDATED = 'December 25, 2026';
 
 const SECTIONS: { heading: string; body: React.ReactNode }[] = [
   {
@@ -50,8 +50,7 @@ const SECTIONS: { heading: string; body: React.ReactNode }[] = [
     heading: 'Other services',
     body: (
       <>
-        Our News &amp; Tips articles are delivered by Soro, and fonts load from Google
-        Fonts. The Uber, Lyft, Google Maps, Facebook, and Instagram links take you to those
+        Our News &amp; Tips articles are delivered by Soro. The Uber, Lyft, Google Maps, Facebook, and Instagram links take you to those
         services, whose own privacy policies apply once you're there.
       </>
     ),
@@ -69,7 +68,7 @@ const SECTIONS: { heading: string; body: React.ReactNode }[] = [
 
 export default function Privacy() {
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)]">
+    <main className="min-h-screen bg-[var(--bg)] text-[var(--fg)]">
       <Helmet>
         <title>Privacy Policy | Tow Guys Gresham</title>
         <meta name="description" content="How the Tow Guys LLC website handles your location, calls, texts, and analytics." />
@@ -78,28 +77,27 @@ export default function Privacy() {
 
       <div className="max-w-3xl mx-auto px-4 py-12 md:py-20">
         <div className="flex items-center gap-2 mb-3">
-          <div className="w-3 h-3 bg-[var(--blue)]" />
-          <h1 className="font-display font-bold text-4xl md:text-6xl uppercase tracking-tight">
+          <h1 className="stencil text-5xl md:text-7xl">
             Privacy Policy
           </h1>
         </div>
-        <p className="font-mono text-xs opacity-60 uppercase tracking-widest mb-12">
+        <p className="text-base opacity-80 mb-12">
           Tow Guys LLC · Last updated {UPDATED}
         </p>
 
         <div className="space-y-10">
           {SECTIONS.map((section) => (
             <section key={section.heading}>
-              <h2 className="font-display font-bold text-xl uppercase tracking-tight mb-3">
+              <h2 className="font-extrabold text-2xl mb-3">
                 {section.heading}
               </h2>
-              <p className="font-mono text-sm opacity-80 leading-relaxed [&_a]:text-[var(--blue)] [&_a]:underline">
+              <p className="font-mono text-sm leading-relaxed [&_a]:text-[#0044cc] [&_a]:underline">
                 {section.body}
               </p>
             </section>
           ))}
         </div>
       </div>
-    </div>
+    </main>
   );
 }

@@ -1,10 +1,12 @@
 import React from 'react';
 import { useParams, Navigate, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Phone, MapPin, Truck, Zap, AlertTriangle, Car, ArrowLeft, ChevronDown, Clock, Shield, Star } from 'lucide-react';
+import { ArrowRight, MapPin, Phone, Plus } from 'lucide-react';
 import SERVICE_AREAS, { type CityData } from '../data/serviceAreas';
 import Picture from '../components/Picture';
 import { MagneticLink } from '../effects';
+import RoadTop from '../road/RoadTop';
+import Fit from '../road/Fit';
 
 /* ─── Constants ──────────────────────────────────────────────────────────── */
 
@@ -115,8 +117,15 @@ export default function ServiceArea() {
   const nearbyData = SERVICE_AREAS.filter((c) => city.nearbyAreas.includes(c.slug));
   const primaryImage = city.galleryImages[0];
 
+  const services = [
+    { title: 'Emergency Towing', desc: `Fast dispatch to ${city.name}: breakdowns, accidents, and disabled vehicles. No voicemail. No wait.`, to: '/services/emergency-towing' },
+    { title: 'Flatbed Towing', desc: `Zero-scratch flatbed transport for AWD, lowered, and luxury vehicles in the ${city.name} area.`, to: '/services/flatbed-towing' },
+    { title: 'Roadside Assistance', desc: `Jump starts, lockouts, tire changes, and fuel delivery across ${city.name} and surrounding corridors.`, to: '/services/roadside-assistance' },
+    { title: 'Accident Recovery', desc: `Professional accident towing and secure storage. We coordinate with law enforcement in ${city.name}.`, to: '/services/accident-recovery' },
+  ];
+
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white">
+    <main className="asphalt">
       <Helmet>
         <title>{city.metaTitle}</title>
         <meta name="description" content={city.metaDescription} />
@@ -131,344 +140,99 @@ export default function ServiceArea() {
         <script type="application/ld+json">{JSON.stringify(buildBreadcrumbJsonLd(city))}</script>
       </Helmet>
 
-      {/* ── Back Link ─────────────────────────────────────────────────────── */}
-      <div className="max-w-6xl mx-auto px-4 pt-6">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-white/50 hover:text-white transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to Home
-        </Link>
-      </div>
-
-      {/* ── HERO ──────────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden border-b border-white/10">
-        {/* Gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0a0a0a] via-[#0a0a0a] to-[var(--blue)]/20 pointer-events-none" />
-        {/* Grid lines */}
-        <div className="absolute inset-0 grid grid-cols-4 md:grid-cols-6 pointer-events-none">
-          {[...Array(6)].map((_, i) => (
-            <div key={i} className={`border-r border-white/5 ${i >= 4 ? 'hidden md:block' : ''}`} />
-          ))}
-        </div>
-
-        <div className="relative z-10 max-w-6xl mx-auto px-4 py-16 md:py-28">
-          {/* Status badge */}
-          <div className="inline-flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-4 py-1.5 mb-8">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--orange)] opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--orange)]" />
-            </span>
-            <span className="font-mono text-xs md:text-[10px] uppercase tracking-widest text-white/70 font-bold">
-              Open 24/7 — {city.name}, OR
-            </span>
-          </div>
-
-          {/* Highway corridor badge */}
-          <div className="inline-flex items-center gap-2 bg-[var(--blue)]/10 border border-[var(--blue)]/30 rounded-full px-4 py-1.5 mb-8 ml-3">
-            <MapPin className="w-3 h-3 text-[var(--blue)]" />
-            <span className="font-mono text-xs md:text-[10px] uppercase tracking-widest text-[var(--blue)] font-bold">
-              {city.highway} Corridor — {city.exitRef}
-            </span>
-          </div>
-
-          <h1 className="font-display font-bold text-4xl md:text-6xl lg:text-7xl uppercase tracking-tighter leading-[0.9] mb-6">
-            24/7 Emergency Towing<br />
-            &amp; Roadside Assistance<br />
-            in <span className="text-[var(--blue)]">{city.name}</span>, OR
-          </h1>
-
-          <p className="font-mono text-sm md:text-base text-white/60 max-w-2xl mb-4">
-            {city.tagline}
-          </p>
-
-          {/* Primary CTA */}
-          <div className="flex flex-col sm:flex-row gap-4 mt-8">
-            <MagneticLink
-              href={PHONE_HREF}
-              data-spot="hero"
-              id={`cta-call-${city.slug}`}
-              className="inline-flex items-center justify-center gap-3 bg-[var(--orange)] text-white px-6 sm:px-8 py-5 rounded-2xl font-display font-bold text-base sm:text-lg md:text-xl whitespace-nowrap uppercase tracking-wider hover:scale-105 active:scale-95 transition-[scale] shadow-[0_0_40px_rgba(255,85,0,0.3)]"
-            >
-              <Phone className="w-6 h-6" />
-              Call Now: {PHONE}
-            </MagneticLink>
-            <a
-              href={`https://maps.google.com/?q=${NAP.street},+${NAP.city},+${NAP.state}+${NAP.zip}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              id={`cta-directions-${city.slug}`}
-              className="inline-flex items-center justify-center gap-3 bg-white/5 text-white border border-white/15 px-8 py-5 rounded-2xl font-display font-bold text-lg uppercase tracking-wider hover:bg-white/10 transition-colors"
-            >
-              <MapPin className="w-5 h-5" />
-              Get Directions
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* ── SERVICES GRID ─────────────────────────────────────────────────── */}
-      <section className="border-b border-white/10">
-        <div className="grid grid-cols-1 md:grid-cols-4">
-          {[
-            {
-              icon: Truck,
-              title: 'Emergency Towing',
-              desc: `Fast dispatch to ${city.name} — breakdowns, accidents, and disabled vehicles. No voicemail. No wait.`,
-              tag: '24/7',
-              to: '/services/emergency-towing',
-            },
-            {
-              icon: AlertTriangle,
-              title: 'Flatbed Towing',
-              desc: `Zero-scratch flatbed transport for AWD, lowered, and luxury vehicles in the ${city.name} area.`,
-              tag: 'SAFE',
-              to: '/services/flatbed-towing',
-            },
-            {
-              icon: Zap,
-              title: 'Roadside Assistance',
-              desc: `Jump starts, lockouts, tire changes, and fuel delivery across ${city.name} and surrounding corridors.`,
-              tag: 'FAST',
-              to: '/services/roadside-assistance',
-            },
-            {
-              icon: Car,
-              title: 'Accident Recovery',
-              desc: `Professional accident towing and secure storage. We coordinate with law enforcement in ${city.name}.`,
-              tag: 'SECURE',
-              to: '/services/accident-recovery',
-            },
-          ].map((s, i) => (
-            <Link
-              key={i}
-              to={s.to}
-              className="block p-6 md:p-10 border-b md:border-b-0 md:border-r border-white/10 last:border-r-0 last:border-b-0 group hover:bg-white/[0.03] transition-colors"
-            >
-              <div className="flex justify-between items-center mb-6">
-                <div className="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center group-hover:bg-[var(--blue)]/20 transition-colors">
-                  <s.icon className="w-6 h-6 text-[var(--blue)]" />
-                </div>
-                <span className="font-mono text-xs md:text-[10px] text-white/30 uppercase tracking-widest">{s.tag}</span>
-              </div>
-              <h3 className="font-display font-bold text-xl uppercase tracking-tight mb-3 group-hover:text-[var(--blue)] transition-colors">
-                {s.title}
-              </h3>
-              <p className="font-mono text-sm text-white/60 leading-relaxed">
-                {s.desc}
-              </p>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* ── GALLERY SECTION ───────────────────────────────────────────────── */}
-      {city.galleryImages.length > 0 && (
-        <section className="border-b border-white/10">
-          <div className="grid grid-cols-1 md:grid-cols-3">
-            {city.galleryImages.map((img, i) => (
-              <div key={i} className="relative aspect-[4/3] overflow-hidden group">
-                <Picture
-                  src={img.src}
-                  alt={img.alt}
-                  sizes="(min-width: 768px) 33vw, 100vw"
-                  className="absolute inset-0 w-full h-full object-cover [@media(hover:hover)]:grayscale group-hover:grayscale-0 transition-all duration-700 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
-                <div className="absolute bottom-0 left-0 right-0 p-4">
-                  <p className="font-mono text-xs md:text-[10px] text-white/60 uppercase tracking-wider leading-relaxed">
-                    {img.alt}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* ── LOCAL SEO CONTENT BLOCKS ──────────────────────────────────────── */}
-      <section className="py-16 md:py-24 border-b border-white/10">
-        <div className="max-w-4xl mx-auto px-4">
-          <div className="flex items-center gap-2 mb-10">
-            <div className="w-3 h-3 bg-[var(--orange)]" />
-            <h2 className="font-display font-bold text-2xl md:text-4xl uppercase tracking-tight">
-              Trusted Towing in {city.name}
-            </h2>
-          </div>
-
-          <div className="space-y-8">
-            {city.seoContent.map((block, i) => (
-              <div key={i} className="bg-white/[0.03] border border-white/10 rounded-3xl p-6 md:p-10">
-                <h3 className="font-display font-bold text-lg uppercase tracking-tight text-[var(--blue)] mb-4">
-                  {block.headline}
-                </h3>
-                <p className="font-mono text-sm text-white/70 leading-relaxed">
-                  {block.body}
-                </p>
-              </div>
-            ))}
-
-            {/* Highway corridor context block */}
-            <div className="bg-[var(--blue)]/5 border border-[var(--blue)]/20 rounded-3xl p-6 md:p-10">
-              <div className="flex items-center gap-3 mb-4">
-                <MapPin className="w-5 h-5 text-[var(--blue)]" />
-                <h3 className="font-display font-bold text-lg uppercase tracking-tight text-[var(--blue)]">
-                  {city.highway} Coverage Area
-                </h3>
-              </div>
-              <p className="font-mono text-sm text-white/70 leading-relaxed mb-4">
-                Tow Guys provides towing and roadside assistance along the <strong className="text-white">{city.highway}</strong> corridor
-                near <strong className="text-white">{city.exitRef}</strong>. Our Gresham-based trucks serve {city.name} and the surrounding communities
-                of {nearbyData.map((c) => c.name).join(', ')}.
-              </p>
-              <div className="flex flex-wrap gap-2 mt-4">
-                {city.landmarks.map((landmark, i) => (
-                  <span key={i} className="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 rounded-full px-3 py-1.5 font-mono text-xs md:text-[10px] text-white/60 uppercase tracking-widest">
-                    <MapPin className="w-2.5 h-2.5" />
-                    {landmark}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── FAQ SECTION (FAQPage schema rich results) ─────────────────────── */}
-      <section className="py-16 md:py-24 border-b border-white/10">
-        <div className="max-w-4xl mx-auto px-4">
-          <div className="flex items-center gap-2 mb-10">
-            <div className="w-3 h-3 bg-[var(--blue)]" />
-            <h2 className="font-display font-bold text-2xl md:text-4xl uppercase tracking-tight">
-              Towing FAQs — {city.name}, OR
-            </h2>
-          </div>
-
-          <div className="space-y-4">
-            {city.faqs.map((faq, i) => (
-              <details key={i} className="group bg-white/[0.03] border border-white/10 rounded-2xl overflow-hidden">
-                <summary className="flex items-center justify-between cursor-pointer p-6 font-display font-bold text-base md:text-lg uppercase tracking-tight group-open:text-[var(--blue)] transition-colors list-none">
-                  <span className="pr-4">{faq.question}</span>
-                  <ChevronDown className="w-5 h-5 text-white/30 group-open:rotate-180 transition-transform duration-300 shrink-0" />
-                </summary>
-                <div className="px-6 pb-6 pt-0">
-                  <p className="font-mono text-sm text-white/70 leading-relaxed">
-                    {faq.answer}
-                  </p>
-                </div>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── TRUST SIGNALS ─────────────────────────────────────────────────── */}
-      <section className="border-b border-white/10">
-        <div className="grid grid-cols-1 md:grid-cols-3">
-          {[
-            { icon: Clock, title: 'Open 24/7', desc: 'Every call answered live — no voicemail, no hold music, no chatbots.' },
-            { icon: Shield, title: 'Licensed & Insured', desc: 'Fully licensed Oregon towing operator with comprehensive insurance coverage.' },
-            { icon: Star, title: '4.9★ Google Rating', desc: '50+ verified reviews from real customers across the service area.' },
-          ].map((item, i) => (
-            <div key={i} className="p-8 md:p-12 border-b md:border-b-0 md:border-r border-white/10 last:border-r-0 last:border-b-0 text-center">
-              <div className="w-14 h-14 mx-auto bg-white/5 rounded-2xl flex items-center justify-center mb-4">
-                <item.icon className="w-7 h-7 text-[var(--orange)]" />
-              </div>
-              <h3 className="font-display font-bold text-lg uppercase tracking-tight mb-2">{item.title}</h3>
-              <p className="font-mono text-xs text-white/50 leading-relaxed max-w-xs mx-auto">{item.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ── NEARBY SERVICE AREAS (Internal Cross-Links) ───────────────────── */}
-      {nearbyData.length > 0 && (
-        <section className="py-16 md:py-24 border-b border-white/10">
-          <div className="max-w-4xl mx-auto px-4">
-            <div className="flex items-center gap-2 mb-10">
-              <div className="w-3 h-3 bg-[var(--orange)]" />
-              <h2 className="font-display font-bold text-2xl md:text-4xl uppercase tracking-tight">
-                Nearby Service Areas
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {nearbyData.map((nearby) => (
-                <Link
-                  key={nearby.slug}
-                  to={`/towing/${nearby.slug}`}
-                  className="group bg-white/[0.03] border border-white/10 rounded-2xl p-6 hover:border-[var(--blue)]/50 hover:bg-[var(--blue)]/5 transition-all"
-                >
-                  <div className="flex items-center justify-between mb-3">
-                    <h3 className="font-display font-bold text-lg uppercase tracking-tight group-hover:text-[var(--blue)] transition-colors">
-                      {nearby.name}, OR
-                    </h3>
-                    <ArrowLeft className="w-4 h-4 text-white/20 rotate-180 group-hover:text-[var(--blue)] group-hover:translate-x-1 transition-all" />
-                  </div>
-                  <p className="font-mono text-xs text-white/50 leading-relaxed mb-3">
-                    {nearby.tagline}
-                  </p>
-                  <div className="flex items-center gap-2">
-                    <MapPin className="w-3 h-3 text-white/30" />
-                    <span className="font-mono text-xs md:text-[10px] text-white/30 uppercase tracking-widest">
-                      {nearby.highway}
-                    </span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* ── BOTTOM CTA ────────────────────────────────────────────────────── */}
-      <section className="py-16 md:py-24">
-        <div className="max-w-4xl mx-auto px-4 text-center">
-          <h2 className="font-display font-bold text-3xl md:text-5xl uppercase tracking-tighter mb-4">
-            Need a Tow in{' '}
-            <span className="text-[var(--orange)]">{city.name}</span>?
-          </h2>
-          <p className="font-mono text-sm text-white/60 max-w-xl mx-auto mb-8">
-            Don't wait on hold with a national chain. Call Tow Guys — your local,
-            licensed, 24/7 towing company serving {city.name} and the {city.highway} corridor.
-          </p>
-
-          <a
-            href={PHONE_HREF}
-            data-spot="bottom"
-            id={`cta-bottom-call-${city.slug}`}
-            className="inline-flex items-center justify-center gap-3 bg-[var(--orange)] text-white px-10 py-6 rounded-2xl font-display font-bold text-xl md:text-2xl uppercase tracking-wider hover:scale-105 active:scale-95 transition-transform shadow-[0_0_60px_rgba(255,85,0,0.3)]"
-          >
-            <Phone className="w-7 h-7" />
-            {PHONE}
+      <RoadTop load="car">
+        <nav aria-label="Breadcrumb" className="crumb"><Link to="/">Home</Link> <span aria-hidden="true">/</span> <span>{city.name}</span></nav>
+        {/* The town's own name, painted in the lane. The H1 below says it in full. */}
+        <p className="paint town" aria-hidden="true"><Fit lines={city.name.split(' ')} /></p>
+        <h1 className="town-h1">24/7 Emergency Towing &amp; Roadside Assistance in {city.name}, OR</h1>
+        <p className="ptop-lead">{city.tagline}</p>
+        <p className="ptop-where">Open 24/7 in {city.name}, OR. {city.highway} corridor, {city.exitRef}.</p>
+        <div className="ptop-go">
+          <MagneticLink href={PHONE_HREF} data-spot="hero" id={`cta-call-${city.slug}`} className="btn btn-call btn-big">
+            <Phone className="w-7 h-7" /> <span><b>Call now</b><small>{PHONE}</small></span>
+          </MagneticLink>
+          <a href={`https://maps.google.com/?q=${NAP.street},+${NAP.city},+${NAP.state}+${NAP.zip}`} target="_blank" rel="noopener noreferrer" id={`cta-directions-${city.slug}`} className="btn btn-line">
+            <MapPin className="w-5 h-5" /> Directions to the yard
           </a>
+        </div>
+      </RoadTop>
 
-          <p className="font-mono text-xs text-white/30 mt-6 uppercase tracking-widest">
-            {NAP.street} · {NAP.city}, {NAP.state} {NAP.zip}
-          </p>
+      <section className="slab" aria-label={`Services in ${city.name}`}>
+        <ul className="jobs">
+          {services.map((s) => (
+            <li key={s.to}><Link to={s.to}><h2 className="stencil">{s.title}</h2><p>{s.desc}</p></Link></li>
+          ))}
+        </ul>
+      </section>
 
-          {/* All service area links for crawler depth */}
-          <div className="mt-12 pt-8 border-t border-white/10">
-            <p className="font-mono text-xs md:text-[10px] text-white/20 uppercase tracking-widest mb-4">All Service Areas</p>
-            <div className="flex flex-wrap justify-center gap-3">
-              {SERVICE_AREAS.map((c) => (
-                <Link
-                  key={c.slug}
-                  to={`/towing/${c.slug}`}
-                  className={`font-mono text-xs uppercase tracking-wider transition-colors ${
-                    c.slug === city.slug
-                      ? 'text-[var(--blue)] font-bold'
-                      : 'text-white/30 hover:text-white/70'
-                  }`}
-                >
-                  {c.name}
-                </Link>
-              ))}
-            </div>
+      {city.galleryImages.length > 0 && (
+        <section className="shots" aria-label="Photos">
+          {city.galleryImages.map((img) => (
+            <Picture key={img.src} src={img.src} alt={img.alt} sizes="(min-width: 768px) 33vw, 100vw" width={1600} height={1200} />
+          ))}
+        </section>
+      )}
+
+      <section className="talk">
+        <h2 className="paint talk-title">Trusted Towing in {city.name}</h2>
+        {city.seoContent.map((block) => (
+          <div key={block.headline}>
+            <h3>{block.headline}</h3>
+            <p>{block.body}</p>
           </div>
+        ))}
+        <div>
+          <h3>{city.highway} Coverage Area</h3>
+          <p>
+            Tow Guys provides towing and roadside assistance along the <strong>{city.highway}</strong> corridor
+            near <strong>{city.exitRef}</strong>. Our Gresham-based trucks serve {city.name} and the surrounding communities
+            of {nearbyData.map((c) => c.name).join(', ')}.
+          </p>
+          <ul className="marks">{city.landmarks.map((l) => <li key={l}>{l}</li>)}</ul>
         </div>
       </section>
-    </div>
+
+      <section className="slab">
+        <h2 className="stencil slab-title">Towing FAQs: {city.name}, OR</h2>
+        <div className="faq">
+          {city.faqs.map((faq) => (
+            <details key={faq.question}>
+              <summary><span>{faq.question}</span><Plus className="w-6 h-6" aria-hidden="true" /></summary>
+              <p>{faq.answer}</p>
+            </details>
+          ))}
+        </div>
+        <ul className="trust">
+          <li><h3>Open 24/7</h3><p>Every call answered live. No voicemail, no hold music, no chatbots.</p></li>
+          <li><h3>Licensed &amp; Insured</h3><p>Fully licensed Oregon towing operator with comprehensive insurance coverage.</p></li>
+          <li><h3>4.9★ Google Rating</h3><p>50+ verified reviews from real customers across the service area.</p></li>
+        </ul>
+      </section>
+
+      {nearbyData.length > 0 && (
+        <section className="more more-one">
+          <div>
+            <h2>Nearby Service Areas</h2>
+            <ul className="near">
+              {nearbyData.map((n) => (
+                <li key={n.slug}><Link to={`/towing/${n.slug}`}><h3 className="paint">{n.name}</h3><p>{n.tagline}</p><span>{n.highway} <ArrowRight className="inline w-5 h-5" aria-hidden="true" /></span></Link></li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      <section className="last">
+        <h2>Need a Tow in {city.name}?</h2>
+        <a href={PHONE_HREF} data-spot="bottom" id={`cta-bottom-call-${city.slug}`} className="btn btn-call btn-big">
+          <Phone className="w-7 h-7" /> <span><b>Call now</b><small>{PHONE}</small></span>
+        </a>
+        <p>Don't wait on hold with a national chain. Call Tow Guys, your local, licensed, 24/7 towing company serving {city.name} and the {city.highway} corridor.</p>
+        <p>{NAP.street}, {NAP.city}, {NAP.state} {NAP.zip}</p>
+        <nav aria-label="All service areas" className="last-areas">
+          {SERVICE_AREAS.map((c) => <Link key={c.slug} to={`/towing/${c.slug}`} aria-current={c.slug === city.slug ? 'page' : undefined}>{c.name}</Link>)}
+        </nav>
+      </section>
+    </main>
   );
 }

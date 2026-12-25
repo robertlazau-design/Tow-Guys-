@@ -55,7 +55,7 @@ export default function BlogIndex() {
   useEffect(() => () => document.getElementById(SORO_SCRIPT_ID)?.remove(), []);
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)]">
+    <main className="min-h-screen bg-[var(--bg)] text-[var(--fg)]">
       {/* A post brings its own title, description and canonical (from the server, or from Soro). */}
       {!post && (
         <Helmet>
@@ -74,13 +74,10 @@ export default function BlogIndex() {
 
       {/* Page header (hidden on a post, which brings its own H1) */}
       <div className={`max-w-6xl mx-auto px-4 pt-10 pb-4 ${isPostView ? 'hidden' : ''}`}>
-        <div className="flex items-center gap-2 mb-3">
-          <div className="w-3 h-3 bg-[var(--blue)]" />
-          <Heading className="font-display font-bold text-4xl md:text-6xl uppercase tracking-tight">
-            News &amp; Tips
-          </Heading>
-        </div>
-        <p className="font-mono text-sm opacity-70 max-w-2xl">
+        <Heading className="stencil text-5xl md:text-7xl mb-3">
+          News &amp; Tips
+        </Heading>
+        <p className="text-lg opacity-80 max-w-2xl">
           Stay informed with the latest updates, safety tips, and guides from our
           expert towing and recovery team.
         </p>
@@ -102,6 +99,6 @@ export default function BlogIndex() {
           className="empty:hidden prose dark:prose-invert max-w-3xl mx-auto mt-16 prose-headings:font-display prose-a:text-[var(--blue)] prose-li:my-1"
         />
       </div>
-    </div>
+    </main>
   );
 }
