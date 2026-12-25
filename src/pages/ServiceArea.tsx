@@ -160,7 +160,7 @@ export default function ServiceArea() {
       <section className="slab" aria-label={`Services in ${city.name}`}>
         <ul className="jobs">
           {services.map((s) => (
-            <li key={s.to}><Link to={s.to}><h2 className="stencil">{s.title}</h2><p>{s.desc}</p></Link></li>
+            <li key={s.to}><Link to={s.to}><h2 className="paint">{s.title}</h2><p>{s.desc}</p></Link></li>
           ))}
         </ul>
       </section>
@@ -193,7 +193,7 @@ export default function ServiceArea() {
       </section>
 
       <section className="slab">
-        <h2 className="stencil slab-title">Towing FAQs: {city.name}, OR</h2>
+        <h2 className="paint slab-title">Towing FAQs: {city.name}, OR</h2>
         <div className="faq">
           {city.faqs.map((faq) => (
             <details key={faq.question}>

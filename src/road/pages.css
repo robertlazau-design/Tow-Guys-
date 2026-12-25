@@ -6,7 +6,7 @@
 .ptop-in { position: relative; z-index: 3; grid-template-columns: minmax(0, 1fr); padding: 20px var(--edge) 48px calc(var(--cl) + var(--gut)); display: grid; justify-items: start; align-content: center; gap: 18px; min-height: inherit; }
 .crumb { font-weight: 700; font-size: 1rem; }
 .crumb a { text-decoration: underline; text-underline-offset: 4px; padding-block: 10px; }
-.ptop h1.paint { font-size: clamp(1.6rem, 8.1vw, 2.7rem); overflow-wrap: anywhere; }
+.ptop h1.paint { font-size: clamp(1.95rem, 9.88vw, 3.29rem); }
 .ptop-lead { font-size: 1.125rem; line-height: 1.42; font-weight: 500; max-width: 32em; text-wrap: pretty; }
 .ptop-where { font-weight: 600; line-height: 1.4; }
 .ptop-go { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; }
@@ -14,10 +14,10 @@
 .town-h1 { font-weight: 800; font-size: 1.375rem; line-height: 1.2; text-wrap: balance; }
 @media (max-width: 699px) { .ptop-in { align-content: start; } .ptop .btn-line { padding-inline: 12px; width: 100%; font-size: 1.0625rem; } .ptop .btn-big { width: 100%; justify-content: flex-start; } }
 @media (min-width: 700px) {
-  .ptop h1.paint { font-size: clamp(3rem, 6.2vw, 7rem); }
+  .ptop h1.paint { font-size: clamp(3.66rem, 7.56vw, 8.54rem); }
   .ptop-truck { top: max(14px, calc((100svh - var(--head) - 9.8 * var(--m)) / 2)); }
   .ptop-lead { font-size: 1.375rem; }
-  .town { font-size: min(11vw, 19svh); }
+  .town { font-size: min(13.4vw, 19svh); }
   .town-h1 { font-size: clamp(1.6rem, 2.6vw, 2.6rem); max-width: 20em; }
   .ptop .btn-big { padding-inline: 26px 30px; gap: 18px; }
   .ptop .btn-line { min-height: 84px; }
@@ -27,62 +27,62 @@
 .shots img { width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
 @media (min-width: 768px) { .shots { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-.slab { position: relative; z-index: 3; color: var(--ink); background: var(--concrete) url("/road/concrete.webp") 0 0 / 420px; padding: clamp(44px, 6vw, 96px) max(16px, 3vw); }
+.slab { position: relative; z-index: 3; color: var(--slab-ink); background: var(--slab); padding: clamp(44px, 6vw, 96px) max(16px, 3vw); }
 .slab-cols { display: grid; gap: 44px 5vw; }
 .slab-h { font-weight: 800; font-size: clamp(1.5rem, 2.4vw, 2.1rem); line-height: 1.15; margin-bottom: 14px; }
-.slab-title { font-size: clamp(2.2rem, 6vw, 5.6rem); margin-bottom: 24px; }
-.rows { border-top: 3px solid var(--ink); counter-reset: n; }
-.rows li { padding: 14px 0 12px; border-bottom: 3px solid var(--ink); font-weight: 600; font-size: 1.125rem; line-height: 1.35; }
+.slab-title { font-size: clamp(2.68rem, 7.32vw, 6.83rem); margin-bottom: 24px; }
+.rows { border-top: 3px solid currentColor; counter-reset: n; }
+.rows li { padding: 14px 0 12px; border-bottom: 3px solid currentColor; font-weight: 600; font-size: 1.125rem; line-height: 1.35; }
 .rows-n li { counter-increment: n; display: grid; grid-template-columns: 2em 1fr; }
 .rows-n li::before { content: counter(n); font-weight: 800; font-size: 1.25rem; }
-.faq { border-top: 3px solid var(--ink); max-width: 1100px; }
-.faq details { border-bottom: 3px solid var(--ink); }
+.faq { border-top: 3px solid currentColor; max-width: 1100px; }
+.faq details { border-bottom: 3px solid currentColor; }
 .faq summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 64px; padding-block: 14px; cursor: pointer; list-style: none; font-weight: 800; font-size: clamp(1.125rem, 1.7vw, 1.5rem); line-height: 1.25; }
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary svg { flex: none; transition: rotate 0.18s; }
 .faq details[open] summary svg { rotate: 45deg; }
 .faq details p { padding: 0 44px 22px 0; font-size: 1.125rem; line-height: 1.5; font-weight: 500; max-width: 46em; }
 .jobs { display: grid; gap: 34px 4vw; }
-.jobs .stencil { font-size: clamp(2rem, 9vw, 2.8rem); }
+.jobs .paint { font-size: clamp(2.44rem, 11vw, 3.42rem); }
 .jobs p { margin-top: 8px; font-size: 1.125rem; line-height: 1.42; font-weight: 500; max-width: 30em; }
-@media (hover: hover) and (pointer: fine) { .jobs a:hover .stencil { color: #0a4fae; } }
+@media (hover: hover) and (pointer: fine) { .jobs a:hover .paint { text-decoration: underline; text-decoration-thickness: 5px; text-underline-offset: 8px; } }
 .trust { display: grid; gap: 26px 4vw; margin-top: clamp(40px, 5vw, 72px); }
 .trust h3 { font-weight: 800; font-size: 1.375rem; }
 .trust p { font-size: 1.0625rem; line-height: 1.45; font-weight: 500; margin-top: 4px; }
 
 .talk { position: relative; z-index: 1; padding: clamp(52px, 7vw, 120px) max(16px, 3vw); display: grid; gap: clamp(40px, 5vw, 80px); }
-.talk .paint { font-size: clamp(2rem, 9vw, 2.8rem); }
+.talk .paint { font-size: clamp(2.44rem, 11vw, 3.42rem); }
 .talk h3 { font-weight: 800; font-size: clamp(1.375rem, 2.2vw, 2rem); line-height: 1.2; }
 .talk p { margin-top: 12px; font-size: 1.1875rem; line-height: 1.55; font-weight: 500; max-width: 38em; text-wrap: pretty; }
-.marks { display: flex; flex-wrap: wrap; gap: 4px 26px; margin-top: 16px; font-weight: 700; color: var(--yellow); }
-.more { position: relative; z-index: 1; padding: clamp(52px, 7vw, 120px) max(16px, 3vw); display: grid; gap: 56px 6vw; border-top: calc(0.1 * var(--m)) solid var(--yellow); }
-.more h2 { font-weight: 800; font-size: 1.375rem; margin-bottom: 18px; color: var(--yellow); }
-.more-towns .paint { font-size: clamp(2rem, 8vw, 3.2rem); display: inline-block; }
+.marks { display: flex; flex-wrap: wrap; gap: 4px 26px; margin-top: 16px; font-weight: 700; }
+.more { position: relative; z-index: 1; padding: clamp(52px, 7vw, 120px) max(16px, 3vw); display: grid; gap: 56px 6vw; border-top: calc(0.1 * var(--m)) solid var(--line); }
+.more h2 { font-weight: 800; font-size: 1.375rem; margin-bottom: 18px; }
+.more-towns .paint { font-size: clamp(2.44rem, 9.76vw, 3.9rem); display: inline-block; }
 .more-list li + li { margin-top: 20px; }
 .more-list b { display: block; font-size: 1.375rem; font-weight: 800; }
 .more-list span { font-size: 1.0625rem; font-weight: 500; }
 .near { display: grid; gap: 40px 5vw; }
-.near .paint { font-size: clamp(2.2rem, 10vw, 4rem); }
+.near .paint { font-size: clamp(2.68rem, 12.2vw, 4.88rem); }
 .near p { margin: 6px 0; font-size: 1.125rem; line-height: 1.4; font-weight: 500; }
 .near span { font-weight: 700; }
-@media (hover: hover) and (pointer: fine) { .more a:hover .paint, .more-list a:hover b { color: var(--yellow); } }
+@media (hover: hover) and (pointer: fine) { .more a:hover .paint, .more-list a:hover b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; } }
 .last { position: relative; z-index: 1; padding: clamp(40px, 6vw, 90px) max(16px, 3vw) clamp(60px, 8vw, 130px); display: grid; justify-items: start; gap: 14px; }
 .last h2 { font-weight: 800; font-size: clamp(1.5rem, 3vw, 2.6rem); }
 .last p { font-size: 1.125rem; line-height: 1.45; font-weight: 500; max-width: 44em; }
 .last-areas { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 10px; }
 .last-areas a { padding-block: 10px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
-.last-areas [aria-current] { color: var(--yellow); }
+.last-areas [aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
 @media (min-width: 900px) {
   .slab-cols { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
   .slab-cols > :only-child .rows { display: grid; grid-template-columns: 1fr 1fr; column-gap: 5vw; }
   .jobs { grid-template-columns: 1fr 1fr; gap: 56px 5vw; }
-  .jobs .stencil { font-size: clamp(2.8rem, 4.4vw, 5rem); }
+  .jobs .paint { font-size: clamp(3.42rem, 5.37vw, 6.1rem); }
   .trust { grid-template-columns: repeat(3, 1fr); }
   .talk > div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 5vw; align-items: start; }
   .talk > div .marks { grid-column: 2; margin-top: -3vw; }
   .talk p { margin-top: 0; }
-  .talk .paint { font-size: clamp(2.8rem, 4.2vw, 4.8rem); }
-  .talk .talk-title { font-size: clamp(3.4rem, 7vw, 8rem); }
+  .talk .paint { font-size: clamp(3.42rem, 5.12vw, 5.86rem); }
+  .talk .talk-title { font-size: clamp(4.15rem, 8.54vw, 9.76rem); }
   .more { grid-template-columns: 1fr 1fr; }
   .more-one { grid-template-columns: 1fr; }
   .more-towns { columns: 2; }

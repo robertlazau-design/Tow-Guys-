@@ -74,7 +74,7 @@ export default function BlogIndex() {
 
       {/* Page header (hidden on a post, which brings its own H1) */}
       <div className={`max-w-6xl mx-auto px-4 pt-10 pb-4 ${isPostView ? 'hidden' : ''}`}>
-        <Heading className="stencil text-5xl md:text-7xl mb-3">
+        <Heading className="paint text-[3.4rem] md:text-[5.6rem] mb-5">
           News &amp; Tips
         </Heading>
         <p className="text-lg opacity-80 max-w-2xl">

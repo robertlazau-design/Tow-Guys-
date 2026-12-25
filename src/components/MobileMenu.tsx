@@ -73,7 +73,7 @@ export default function MobileMenu({ isOpen, onClose }: { isOpen: boolean; onClo
                   onClick={onClose}
                   className="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 px-4 py-3 text-base"
                 >
-                  <MapPin className="w-3.5 h-3.5 text-[var(--yellow)]" />
+                  <MapPin className="w-3.5 h-3.5 text-current" />
                   {c.name}
                 </Link>
               ))}

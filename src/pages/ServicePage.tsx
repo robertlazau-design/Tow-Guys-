@@ -139,7 +139,7 @@ export default function ServicePage() {
       </section>
 
       <section className="slab">
-        <h2 className="stencil slab-title">{service.name} FAQs</h2>
+        <h2 className="paint slab-title">{service.name} FAQs</h2>
         <div className="faq">
           {service.faqs.map((faq) => (
             <details key={faq.question}>

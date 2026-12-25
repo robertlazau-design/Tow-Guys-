@@ -29,12 +29,13 @@ The website for Tow Guys 24HR Roadside, a 24/7 towing company in Gresham, Oregon
 
 ## Design: "On the way" (Dec 2026)
 
-The home page is one road seen from above, and scrolling drives it. The visitor is in the right lane with the phone number painted on the pavement in front of them; Truck 22 comes toward them in the other lane. It leaves the first screen, winches up a stalled car, rides along past the services, under an overpass and past the towns. Then the white wrecker clears a reserved parking spot, the reviews are a crosswalk, and the page ends at the yard. Service and town pages open on the same road, with the page's own words painted in the lane.
+The home page is one road seen from above. The visitor is in the right lane with the phone number painted on the pavement in front of them; Truck 22 is in the other lane, coming toward them. It backs up to a stalled car, slides its deck out, winches the car on, then rides along past a real scene for each service (hood up, flat tire, police at a wreck, a junk car in the weeds), over a rail crossing, under an overpass and past the towns. Then the white wrecker clears a reserved parking spot, the reviews are a crosswalk, and the page ends at the yard. Service and town pages open on the same road, with the page's own words painted in the lane.
 
-- **Everything is sized in metres.** `--m` in `src/road/road.css` is how many pixels one metre gets. Trucks, lanes, stalls and spacing all use it. `--cl` is where the double yellow line runs; `--lane` is the middle of the truck's lane.
-- **Colors:** asphalt, road-paint white (`--paint`), center-line yellow (`--yellow`), concrete, and the truck's own blue. `--orange` `#ff5500` is only for calling and texting; text on it is `--ink`, because white fails contrast.
-- **Type:** "Tow Guys Pavement" (`.paint` for worn white paint on asphalt, `.stencil` for ink on concrete) is Overpass stretched the way letters are painted on a road. It has capitals, numbers and basic punctuation only. Overpass itself is for everything you read. Both are self-hosted with their license.
-- **`Fit`** sizes each painted line to fill the lane on phones, using letter widths in `src/road/letters.ts`, so it's right in the HTML before any script runs.
+- **Everything is sized in metres.** `--m` in `src/road/road.css` is how many pixels one metre gets. Trucks, lanes, stalls and spacing all use it. `--cl` is where the double line runs; `--lane` is the middle of the truck's lane.
+- **Looks, being chosen:** three color sets (`html[data-look]`: concrete, blacktop, blue) and three letterings (`html[data-type]`: block, tall, tight). `src/road/Looks.tsx` is a preview-only switcher that never shows on towguysgresham.com; `?look=blacktop&type=tall` works too. **Once Robert picks, delete `Looks.tsx`, the two color sets and two fonts he didn't choose, and their widths in `letters.ts`, before this goes live.**
+- **Colors:** each set is two quiet colors and one hot one. `--hot` is only for calling and texting. `--paint` is words on the road, `--slab` is a painted block, `--slab-ink` is words on it. All pairs pass 4.5:1.
+- **Type:** the lettering (`.paint`) is stretched the way letters are painted on a road, and its font size equals the height of a capital. It has capitals, numbers and basic punctuation only. Schibsted Grotesk is for everything you read. All self-hosted, with their licenses.
+- **`Fit`** sizes each painted line to fill the lane, using letter widths in `src/road/letters.ts`, so it's right in the HTML before any script runs.
 - **Shapes:** square corners. No pills, glows, tickers, icon tiles or gradient text.
 - **Pictures:** the trucks and cars are 3D models rendered from above (`tools/road`). Truck 22 is modeled on the real one. Job photos are Tow Guys' own; don't use stock.
 - **Review count** (4.9, 69 reviews) was read from Google on Dec 22, 2026. It's in `src/pages/Home.tsx`, twice.
@@ -44,15 +45,24 @@ The home page is one road seen from above, and scrolling drives it. The visitor 
 
 | File | What's in it |
 | --- | --- |
-| `Truck.tsx` | Truck 22 in layers (shadow, chassis, deck, load, cab), and the four loads with their sizes |
-| `drive.ts` | What scrolling adds: the hero truck pulls away, the deck loads, the truck leaves after the last town, the wrecker clears the spot |
+| `Truck.tsx` | Truck 22 in layers (shadow, chassis, deck, cable, load, cab), and the four loads with their sizes |
+| `drive.ts` | How the truck moves: where it should be, and the job (deck out, winch, deck home) |
+| `Scene.tsx` | What's waiting at the side of the road for each service |
 | `RoadTop.tsx` | The first screen of service and town pages |
-| `Verge.tsx` | Grass and firs, only at 1100px and wider |
+| `Verge.tsx` | Firs, only at 1100px and wider |
 | `Fit.tsx`, `letters.ts` | Painted lines that fill their lane |
+| `Looks.tsx` | Preview only: tries colors and letterings (see above) |
 | `road.css`, `pages.css` | Styles. Both are imported at the top of `index.css`, right after Tailwind |
 
-- The driving itself is CSS `position: sticky` on `.ride-in`, so the truck can't jitter and it works without JavaScript. Don't replace it with script.
-- Without JavaScript or with reduced motion, every truck is parked and loaded, and the wrecker is hidden.
+**Keeping the truck smooth.** A phone scrolls the page on one thread and runs scripts on another, so anything a script pins to the page trembles.
+
+- There is one truck (`.run`), fixed to the screen. Scrolling only picks where it should be (`data-at`: home, low, away); CSS transitions and Web Animations take it there. Never set its position from `scrollY`.
+- `.run-sway` adds a few pixels of drift while riding, from a smoothed copy of the scroll.
+- The page holds still for the job (`.stage-pin`). When the pickup doesn't fit on the screen (a phone on its side, very large text) `drive.ts` adds `is-tall` and it scrolls normally, so the button can always be reached.
+- A load is only put on or taken off the truck in one step when it's off screen. In sight, it's always winched.
+- Measure screen height with `.run-svh` (100svh), not `innerHeight`, which jumps when a phone's address bar hides.
+- To test it, drag with real touch events. Chrome's `synthesizeScrollGesture` can silently do nothing.
+- Without JavaScript or with reduced motion, `.run` is hidden and parked, loaded trucks show instead (`.hero-truck`, `.ride`), and the wrecker is hidden.
 - Truck pictures are 3.5 m by 9.8 m and share one frame. A new load needs its edges in metres added to `LOADS`.
 
 ## Motion rules (the Golden Boy kit, same as RobertLazau.com)

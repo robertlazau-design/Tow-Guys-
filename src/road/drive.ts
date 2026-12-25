@@ -1,122 +1,232 @@
-// What scrolling does. The browser's own sticky positioning does the driving
-// (see .ride in road.css); this only adds what a sticky element can't:
-//   1. the hero truck pulls away,
-//   2. the deck slides back, winches the load up and slides home,
-//   3. the truck leaves ahead of you after the last town,
-//   4. the wrecker pulls a car out of the reserved spot.
-// Without this script, or with reduced motion, every truck is parked and loaded.
-import { COS, DECK_Z, LOADS, SIN, type LoadKey } from './Truck';
+// How Truck 22 moves.
+//
+// The rule that keeps it smooth: the truck never chases the page's scroll position.
+// A phone scrolls the page on one thread and runs scripts on another, so anything a
+// script pins to the page trembles. Instead there is one truck, fixed to the screen.
+// Scrolling only decides where it should be (home, away, at the car, riding along),
+// and timed animations that run on the graphics layer take it there.
+// The page hands over while everything on screen is standing still.
+//
+// Without this script, or with reduced motion, the parked trucks in the page show instead.
+import { COS, DECK_Z, LOADS, NOSE_AT, SIN, SLIDE, TOP, type LoadKey } from './Truck';
 
-const SLIDE = 3.2; // metres the deck slides back
-const TAIL = 9.15;
-const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const ease = (t: number) => { const c = clamp(t); return c * c * (3 - 2 * c); };
-const span = (v: number, a: number, b: number) => clamp((v - a) / (b - a));
+type At = 'home' | 'away' | 'low';
+
+const SMOOTH = 'cubic-bezier(0.45, 0.05, 0.25, 1)';
+const T = { out: 850, pull: 1650, home: 950 }; // the deck out, the winch, the deck home (ms)
 
 export function startDrive(root: HTMLElement) {
-  const q = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
-  const hero = q('.hero .truck');
-  const ride = q('.ride');
-  const truck = q('.ride .truck');
+  const q = <E extends HTMLElement = HTMLElement>(s: string) => root.querySelector<E>(s)!;
+  const run = q('.run');
+  const sway = q('.run-sway');
+  const truck = q('.run .truck');
+  const bed = q('.run .t-bed');
+  const cable = q('.run .t-cable');
+  const stage = q('.stage');
+  const pin = q('.stage-pin');
+  const parked = () => q('.stage-car .t-load'); // looked up each time: a new pick is a new element
+  const towns = q('.towns');
   const lot = q('.lot-stage');
   const job = q('.lot-job');
-  let m = 1, vh = 1, stick = 0, heroTop = 0, rideTop = 0, rideEnd = 0, lotMid = 0;
-  let p = -1, raf = 0;
+
+  let m = 1, vh = 1, head = 0;
+  let pinStart = 0, pinEnd = 0, townsEnd = 0, lotMid = 0;
+  let at: At = 'home';
+  let job3: 'waiting' | 'working' | 'loaded' = 'waiting';
+  let playing: Animation[] = [];
+  let token = 0;
+  let rush = 1; // hurry the job along once you've scrolled past it
+  const load = () => q('.run .t-load');
+  const kind = () => (load().dataset.load ?? 'car') as LoadKey;
+  /** how far up the truck's frame a load's middle sits, in pixels from its own spot */
+  const up = (v: number) => `translate3d(0, ${(-v * m).toFixed(2)}px, 0)`;
+  const deckV = (k: LoadKey, slide = 0) => (LOADS[k].deck + slide) * SIN + DECK_Z * COS;
 
   const measure = () => {
     const y = window.scrollY;
-    vh = window.innerHeight;
+    // svh, not innerHeight: innerHeight jumps when a phone's address bar hides
+    vh = q('.run-svh').offsetHeight;
+    const css = getComputedStyle(root), px = (name: string) => parseFloat(css.getPropertyValue(name)) || 0;
+    head = px('--head');
+    const bar = px('--bar');
+    root.classList.toggle('is-tall', q('.stage-in').offsetHeight > vh - head - bar);
     m = truck.offsetWidth / 3.5;
-    stick = parseFloat(getComputedStyle(q('.ride-in')).top) || 0;
-    heroTop = hero.getBoundingClientRect().top + y - (hero.dataset.dy ? parseFloat(hero.dataset.dy) : 0);
-    const r = ride.getBoundingClientRect();
-    rideTop = r.top + y;
-    rideEnd = r.bottom + y;
-    const l = lot.getBoundingClientRect();
-    lotMid = l.top + y + 3.1 * m;
-    ask();
+    const s = stage.getBoundingClientRect();
+    pinStart = s.top + y - head;
+    pinEnd = Math.max(s.bottom + y - head - pin.offsetHeight, pinStart + vh * 0.3);
+    townsEnd = towns.getBoundingClientRect().bottom + y;
+    lotMid = lot.getBoundingClientRect().top + y + 2.6 * m;
+    if (job3 !== 'working') rest();
+    update();
   };
 
-  const frame = () => {
-    raf = 0;
-    const s = window.scrollY;
-
-    // 1. Pull away
-    // (gone before the stalled car, which waits in the same lane, comes into view)
-    const carTop = rideTop - 7.1 * m;
-    const off = clamp((s - 12) / Math.max(120, carTop - vh - 12));
-    const dy = off ** 1.8 * (vh - heroTop + (carTop - vh) + 1.5 * m);
-    hero.dataset.dy = String(dy);
-    hero.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0)`;
-    hero.style.visibility = off >= 1 ? 'hidden' : '';
-
-    // 2. Load up. Finishes just as the truck starts to ride along.
-    const end = rideTop - stick;
-    const target = span(s, end - 11.5 * m, end - 0.4 * m);
-    p = p < 0 || Math.abs(target - p) < 0.002 ? target : p + (target - p) * 0.22;
-    const bed = truck.querySelector<HTMLElement>('.t-bed')!;
-    const load = truck.querySelector<HTMLElement>('.t-load');
-    const cable = truck.querySelector<HTMLElement>('.t-cable')!;
-    const open = ease(span(p, 0, 0.26)) - ease(span(p, 0.74, 1));
-    const slide = SLIDE * open;
-    bed.style.transform = `translate3d(0, ${(-slide * SIN * m).toFixed(1)}px, 0) scaleY(${(1 - 0.075 * open).toFixed(4)})`;
-    truck.classList.toggle('is-open', open > 0.01);
-    truck.classList.toggle('is-working', p > 0.001 && p < 0.999);
-    if (load) {
-      const kind = (Object.keys(LOADS) as LoadKey[]).find((k) => load.classList.contains(`t-load-${k}`))!;
-      const l = LOADS[kind];
-      const up = ease(span(p, 0.24, 0.76));
-      const from = l.road, to = l.deck + SLIDE;
-      const y = p < 0.75 ? from + (to - from) * up : l.deck + slide;
-      const z = DECK_Z * ease(span(up, 0.12, 0.92));
-      load.style.transform = `translate3d(0, ${(-(y * SIN + z * COS) * m).toFixed(1)}px, 0)`;
-      load.classList.toggle('is-on', p > 0.98);
-      // the winch line, from the drum on the deck to the load's nose
-      const nose = (y + l.v0 * 0.72 + (kind === 'digger' ? -0.3 : 0.2)) * SIN + z * COS;
-      const drum = (2.95 + slide) * SIN + 1.3 * COS;
-      cable.style.opacity = p > 0.2 && p < 0.78 ? '1' : '0';
-      cable.style.transform = `translate3d(0, ${((8.75 - nose) * m).toFixed(1)}px, 0) scaleY(${Math.max(0, nose - drum).toFixed(3)})`;
+  // ── The job: deck out, winch, deck home ────────────────────────────────────
+  const stop = () => { token++; playing.forEach((a) => a.cancel()); playing = []; };
+  /** Puts the deck home, with the load on it or not. */
+  const rest = () => {
+    stop();
+    load().style.transform = up(deckV(kind()));
+    load().style.visibility = job3 === 'loaded' ? 'visible' : 'hidden';
+    load().classList.toggle('is-on', job3 === 'loaded');
+    parked().style.visibility = job3 === 'loaded' && at !== 'away' ? 'hidden' : 'visible';
+    truck.classList.remove('is-working', 'is-open');
+  };
+  const play = (el: HTMLElement, from: Keyframe, to: Keyframe, duration: number, easing: string) => {
+    const a = el.animate([from, to], { duration, easing, fill: 'forwards' });
+    a.playbackRate = rush;
+    playing.push(a);
+    return a.finished;
+  };
+  const doJob = async () => {
+    stop();
+    const me = token;
+    const live = () => me === token;
+    const k = kind();
+    const l = load();
+    job3 = 'working';
+    truck.classList.add('is-working', 'is-open');
+    const bedIn = 'translate3d(0, 0, 0) scaleY(1)';
+    const bedOut = `translate3d(0, ${(-SLIDE * SIN * m).toFixed(2)}px, 0) scaleY(0.93)`;
+    try {
+      await play(bed, { transform: bedIn }, { transform: bedOut }, T.out, SMOOTH);
+      if (!live()) return;
+      // Hand over: the car in the page becomes the car on the winch, in the same place
+      const frame = truck.getBoundingClientRect();
+      const box = parked().getBoundingClientRect();
+      // (if you've already scrolled on, it's pulled in from just above the screen)
+      const above = TOP - (head - frame.top) / m - LOADS[k].v0 + 0.3;
+      const from = Math.min(TOP - (box.top - frame.top) / m - LOADS[k].v1, above);
+      const deckOut = deckV(k, SLIDE);
+      l.style.transform = up(from);
+      l.style.visibility = 'visible';
+      parked().style.visibility = 'hidden';
+      const drum = (2.95 + SLIDE) * SIN + 1.3 * COS;
+      const line = (v: number) => ({ transform: `translate3d(0, ${((TOP - (v + NOSE_AT[k])) * m).toFixed(2)}px, 0) scaleY(${Math.max(0, v + NOSE_AT[k] - drum).toFixed(4)})` });
+      cable.style.opacity = '1';
+      play(cable, line(from), line(deckOut), T.pull, SMOOTH);
+      await play(l, { transform: up(from) }, { transform: up(deckOut) }, T.pull, SMOOTH);
+      if (!live()) return;
+      cable.style.opacity = '';
+      l.classList.add('is-on');
+      play(l, { transform: up(deckOut) }, { transform: up(deckV(k)) }, T.home, SMOOTH);
+      await play(bed, { transform: bedOut }, { transform: bedIn }, T.home, SMOOTH);
+      if (!live()) return;
+      job3 = 'loaded';
+      rest();
+    } catch {
+      /* cancelled: whoever cancelled it has already set things right */
     }
-
-    // Riding along: a little steering, then 3. off ahead of you
-    const along = Math.max(0, s - end);
-    const settle = ease(span(along, 0, 6 * m));
-    const wave = (d: number) => 0.13 * Math.sin(d / (7.5 * m)) * settle;
-    const x = wave(along) * m;
-    const turn = -Math.atan((wave(along + 8) - wave(along - 8)) * m / 16) * (180 / Math.PI);
-    const gone = clamp((s - (rideEnd - stick - 9.8 * m - vh * 0.72)) / (vh * 0.72));
-    const ahead = gone * gone * vh * 1.15;
-    truck.style.transform = `translate3d(${x.toFixed(2)}px, ${ahead.toFixed(1)}px, 0) rotate(${turn.toFixed(3)}deg)`;
-    truck.style.visibility = gone >= 1 ? 'hidden' : '';
-
-    // 4. The reserved spot
-    const mid = lotMid - s;
-    const t = span(mid, vh * 0.62, vh * 0.2);
-    const pull = t * t * (vh * 0.95 + 4 * m);
-    job.style.transform = `translate3d(0, ${pull.toFixed(1)}px, 0)`;
-    job.style.visibility = t >= 1 ? 'hidden' : '';
-    job.classList.toggle('is-working', t > 0 && t < 1);
-
-    if (p !== target) ask();
   };
-  const ask = () => { if (!raf) raf = requestAnimationFrame(frame); };
 
+  // ── Where the truck should be ──────────────────────────────────────────────
+  const go = (to: At, enter: 'below' | 'above' = 'below') => {
+    if (at === to) return;
+    if (at === 'away' && enter === 'above') {
+      // it's off screen: come from behind you instead of from ahead
+      run.dataset.at = 'above';
+      run.classList.add('is-cut');
+      void run.offsetWidth;
+      run.classList.remove('is-cut');
+    }
+    at = to;
+    run.dataset.at = to;
+  };
+  const inSight = () => { const t = truck.getBoundingClientRect(); return t.top < window.innerHeight && t.bottom > 0; };
+  /** Takes the car off, out of sight. */
+  const dropOff = () => {
+    if (job3 !== 'loaded' || at !== 'away') return;
+    if (inSight()) return;
+    const c = parked().getBoundingClientRect(), h = window.innerHeight;
+    const seen = c.top < h && c.bottom > 0;
+    // at the very top only the car's nose can show, at the bottom edge: let it fade in
+    if (seen && window.scrollY > pinStart * 0.3) return;
+    job3 = 'waiting';
+    rest();
+    if (seen) parked().animate([{ opacity: 0 }, { opacity: 1 }], 500);
+  };
+  let first = true;
+  const update = () => {
+    const s = window.scrollY;
+    if (s < pinStart - vh * 0.42) {
+      // back at the top, or leaving for the job
+      if (job3 === 'working' && s < pinStart - vh * 0.5) { job3 = 'loaded'; rest(); }
+      // with a car on, it drives off first and comes back empty
+      if (job3 === 'loaded') { go('away'); dropOff(); }
+      if (job3 !== 'loaded') go(s < Math.min(90, pinStart * 0.12) ? 'home' : 'away');
+    } else if (s < pinEnd + 2) {
+      if (job3 === 'loaded' && at === 'home') { /* scrolled back up with the car on: stay put */ }
+      else go('low');
+      if (job3 === 'waiting' && s >= pinStart - 2) doJob();
+    } else if (s < townsEnd - vh * 1.02) {
+      // jumped here (a link, a fast flick) without seeing the job: arrive with it done,
+      // or if the truck is in plain sight, winch the car in from just off screen
+      if (job3 === 'waiting') {
+        if (inSight()) doJob();
+        else { job3 = 'loaded'; rest(); }
+      }
+      go('home', 'above');
+    } else {
+      if (job3 !== 'loaded' && !inSight()) { job3 = 'loaded'; rest(); }
+      go('away');
+    }
+    const hurry = job3 !== 'working' || s < pinEnd + 60 ? 1 : s < townsEnd - vh * 1.02 ? 1.8 : 3.2;
+    if (hurry !== rush) { rush = hurry; playing.forEach((a) => a.updatePlaybackRate(rush)); }
+    if (first) { run.classList.remove('is-cut'); first = false; }
+
+    const mid = lotMid - s;
+    if (mid < vh * 0.7) job.classList.add('is-gone');
+    else if (mid > vh * 0.92) job.classList.remove('is-gone');
+  };
+
+  // ── Riding along ───────────────────────────────────────────────────────────
+  // The road drifts the truck a hand's width side to side, and it noses ahead a little
+  // when you scroll fast. Both follow a smoothed copy of the scroll, so an uneven
+  // finger or a stepped mouse wheel can't shake it.
+  let raf = 0, last = 0, d = window.scrollY, v = 0, lean = 0, leanV = 0, weight = 0;
+  const tick = (now: number) => {
+    const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+    last = now;
+    const s = window.scrollY;
+    const step = (s - d) * (1 - Math.exp(-dt / 0.11));
+    d += step;
+    v += (step / dt - v) * (1 - Math.exp(-dt / 0.18));
+    const riding = at === 'home' && s > pinEnd ? 1 : 0;
+    weight += (riding - weight) * (1 - Math.exp(-dt / 0.5));
+    // a critically damped spring: no overshoot, no buzz
+    const want = weight * Math.max(-0.45, Math.min(0.75, v / 2600)) * m;
+    leanV += ((want - lean) * 30 - leanV * 11) * dt;
+    lean += leanV * dt;
+    const wave = d / (6.5 * m);
+    const x = weight * 0.11 * m * Math.sin(wave);
+    const turn = -weight * Math.atan((0.11 / 6.5) * Math.cos(wave)) * (180 / Math.PI) * Math.max(-1, Math.min(1, v / 420));
+    sway.style.transform = `translate3d(${x.toFixed(3)}px, ${lean.toFixed(3)}px, 0) rotate(${turn.toFixed(4)}deg)`;
+    if (Math.abs(s - d) > 0.05 || Math.abs(v) > 0.5 || Math.abs(leanV) > 0.05 || Math.abs(want - lean) > 0.05 || Math.abs(riding - weight) > 0.004) raf = requestAnimationFrame(tick);
+    else { raf = 0; last = 0; }
+  };
+  const onScroll = () => { update(); if (!raf) raf = requestAnimationFrame(tick); };
+
+  const onArrive = (e: TransitionEvent) => { if (e.target === run) update(); };
+
+  // A new pick mid-page: put the new load where the old one was
+  const mo = new MutationObserver(() => {
+    if (job3 === 'working') { stop(); cable.style.opacity = ''; job3 = 'waiting'; rest(); parked().style.visibility = 'visible'; update(); } else rest();
+  });
+  mo.observe(q('.run .t-loads'), { childList: true });
+
+  run.classList.add('is-cut');
   root.classList.add('is-live');
   const ro = new ResizeObserver(measure);
   ro.observe(root);
-  window.addEventListener('scroll', ask, { passive: true });
-  window.addEventListener('resize', measure);
-  // A new load in the picker needs placing straight away
-  const mo = new MutationObserver(ask);
-  mo.observe(truck, { childList: true });
+  window.addEventListener('scroll', onScroll, { passive: true });
+  run.addEventListener('transitionend', onArrive);
   measure();
   return () => {
+    stop();
     root.classList.remove('is-live');
     ro.disconnect();
     mo.disconnect();
     cancelAnimationFrame(raf);
-    window.removeEventListener('scroll', ask);
-    window.removeEventListener('resize', measure);
+    window.removeEventListener('scroll', onScroll);
+    run.removeEventListener('transitionend', onArrive);
   };
 }
-export { TAIL };

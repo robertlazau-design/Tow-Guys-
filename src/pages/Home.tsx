@@ -7,10 +7,11 @@ import JunkQuote from '../components/JunkQuote';
 import SendLocation from '../components/SendLocation';
 import SERVICES from '../data/services';
 import SERVICE_AREAS from '../data/serviceAreas';
-import Truck, { LOADS, type LoadKey } from '../road/Truck';
+import Truck, { COS, LoadPicture, LOADS, NOSE_AT, SIN, SLIDE, type LoadKey } from '../road/Truck';
 import { startDrive } from '../road/drive';
 import Fit from '../road/Fit';
 import Verge from '../road/Verge';
+import Scene from '../road/Scene';
 
 const TEL = 'tel:9712227994';
 const MAPS = 'https://maps.google.com/?q=28901+SE+Dodge+Park+Blvd,+Gresham,+OR+97080';
@@ -33,28 +34,35 @@ const Hero = () => (
         </a>
       </div>
       <a href={TEL} data-spot="big-number" className="hero-number paint">
-        <span>971</span><i>-</i><span>222</span><i>-</i><span>7994</span><em className="sr-only">, call Tow Guys</em>
+        <Fit lines={['971', '222', '7994']} /><em className="sr-only">, call Tow Guys</em>
       </a>
     </div>
   </section>
 );
 
+/** Where a load waits on the road: its nose just behind the tail of the slid-back deck. */
+const waiting = (k: LoadKey) => (9.15 + SLIDE) * SIN + 0.1 * COS + 0.3 - NOSE_AT[k];
+
 const PickUp = ({ load, picked, setLoad }: { load: LoadKey; picked: boolean; setLoad: (k: LoadKey) => void }) => (
-  <section className="stage lane" id="pickup">
-    <div className="stage-in">
-      <fieldset>
-        <legend className="paint"><Fit lines={['What are we', 'picking up?']} /></legend>
-        <div className="picks">
-          {(Object.keys(LOADS) as LoadKey[]).map((k) => (
-            <label key={k}>
-              <input type="radio" name="load" value={k} checked={load === k} onChange={() => setLoad(k)} />
-              <span>{LOADS[k].label}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <SendLocation className="btn-call" label="Text my location" says={picked ? LOADS[load].says : ''} />
-      <p className="stage-note">Opens a text to us with your map pin in it. Just press Send.</p>
+  <section className="stage" id="pickup">
+    <div className="stage-pin">
+      {/* The stalled car, on the road until Truck 22 hooks it */}
+      <div className="stage-car" key={load} aria-hidden="true"><LoadPicture load={load} v={waiting(load)} /></div>
+      <div className="stage-in">
+        <fieldset>
+          <legend className="paint"><Fit lines={['What are we', 'picking up?']} /></legend>
+          <div className="picks">
+            {(Object.keys(LOADS) as LoadKey[]).map((k) => (
+              <label key={k}>
+                <input type="radio" name="load" value={k} checked={load === k} onChange={() => setLoad(k)} />
+                <span>{LOADS[k].label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <SendLocation className="btn-call" label="Text my location" says={picked ? LOADS[load].says : ''} />
+        <p className="stage-note">Opens a text to us with your map pin in it. Just press Send.</p>
+      </div>
     </div>
   </section>
 );
@@ -71,6 +79,7 @@ const Services = () => (
         <li key={s.slug}>
           <Link to={`/services/${s.slug}`}>
             <h2 className="paint"><Fit lines={LINES[s.slug] ?? s.name.split(' ')} /></h2>
+            <Scene slug={s.slug} />
             <p>{s.summary} <ArrowRight className="inline w-5 h-5" aria-hidden="true" /></p>
           </Link>
           {s.slug === 'junk-car-removal' && <JunkQuote />}
@@ -80,11 +89,19 @@ const Services = () => (
   </section>
 );
 
+/** The light rail crossing, with the marking that's painted ahead of every one. */
+const Tracks = () => (
+  <div className="tracks" aria-hidden="true">
+    <svg className="rxr" viewBox="0 0 300 420"><path d="M20 10 280 410M280 10 20 410" stroke="currentColor" strokeWidth="34" fill="none" /><text x="34" y="285" textAnchor="middle">R</text><text x="266" y="285" textAnchor="middle">R</text></svg>
+    <i />
+  </div>
+);
+
 const Overpass = () => (
   <section className="over" aria-label="Accident recovery">
     <div className="over-in">
       <div className="over-copy">
-        <h2 className="stencil">Trusted by the Gresham Police Department</h2>
+        <h2 className="paint"><Fit lines={['Trusted by', 'the Gresham', 'Police', 'Department']} /></h2>
         <p>We work accident scenes alongside officers, recover vehicles carefully, and keep traffic moving.</p>
         <Link to="/services/accident-recovery" className="go">Accident recovery <ArrowRight className="w-5 h-5" /></Link>
       </div>
@@ -123,7 +140,7 @@ const PARKED = [
 const Lot = () => (
   <section className="lot" aria-label="Private property impound">
     <div className="lot-copy">
-      <h2 className="paint">Someone in your spot?</h2>
+      <h2 className="paint"><Fit lines={['Someone in', 'your spot?']} /></h2>
       <div>
         <p>Apartments, HOAs and businesses: we remove unauthorized and abandoned vehicles, at no cost to you.</p>
         <Link to="/services/private-property-impound" className="go">Private property impounds <ArrowRight className="w-5 h-5" /></Link>
@@ -131,7 +148,7 @@ const Lot = () => (
     </div>
     <div className="lot-stage" aria-hidden="true">
       <div className="lot-lines" />
-      <p className="lot-yours"><span className="paint">Your</span><span className="paint">spot</span></p>
+      <p className="lot-yours paint"><Fit lines={['Your', 'spot']} /></p>
       {PARKED.map(([c, i], k) => (
         <img key={k} className="lot-car" style={{ '--i': i } as React.CSSProperties} src={`/road/${c}.webp`} alt="" width={370} height={590} loading="lazy" decoding="async" />
       ))}
@@ -159,7 +176,7 @@ const REVIEWS = [
 const Reviews = () => (
   <section id="reviews" className="cross">
     <div className="cross-head">
-      <h2 className="paint">4.9 on Google</h2>
+      <h2 className="paint"><Fit lines={['4.9 on Google']} /></h2>
       <a href={GOOGLE_REVIEWS} target="_blank" rel="noreferrer" className="go">Read all 69 reviews <ArrowRight className="w-5 h-5" /></a>
     </div>
     <div className="zebra" tabIndex={0} role="region" aria-label="Google reviews">
@@ -186,7 +203,7 @@ const Yard = () => (
       <img className="yard-car" src="/road/load-car.webp" alt="" width={555} height={855} loading="lazy" decoding="async" />
     </div>
     <div className="pad">
-      <h2 className="stencil">Car got towed?</h2>
+      <h2 className="paint"><Fit lines={['Car got', 'towed?']} /></h2>
       <p className="pad-lead">Come to 28901 SE Dodge Park Blvd in Gresham and look for this sign.</p>
       <Picture src="/gallery/gallery2.jpg" alt="Tow Guys sign at the entrance to the yard on SE Dodge Park Blvd in Gresham" sizes="(min-width: 1000px) 44vw, 92vw" className="pad-sign" width={1600} height={1200} />
       <h3>Bring</h3>
@@ -222,6 +239,8 @@ export default function Home() {
 
   return (
     <main ref={root} className="road">
+      {/* The one truck that moves (road/drive.ts). The others are parked, for when scripts or motion are off. */}
+      <div className="run" data-at="home"><i className="run-svh" /><div className="run-sway"><Truck load={load} /></div></div>
       <Helmet>
         <title>Tow Guys 24HR Roadside | 24/7 Towing in Gresham, OR</title>
         <meta name="description" content="Need a tow in Gresham, OR? Tow Guys offers 24/7 towing, roadside help, accident recovery, property impounds and cash for junk cars. Call 971-222-7994." />
@@ -239,6 +258,7 @@ export default function Home() {
         <div className="ride"><div className="ride-in"><Truck load={load} /></div></div>
         <PickUp load={load} picked={picked} setLoad={(k) => { setLoad(k); setPicked(true); }} />
         <Services />
+        <Tracks />
         <Overpass />
         <Towns />
       </div>

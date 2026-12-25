@@ -77,7 +77,7 @@ export default function Privacy() {
 
       <div className="max-w-3xl mx-auto px-4 py-12 md:py-20">
         <div className="flex items-center gap-2 mb-3">
-          <h1 className="stencil text-5xl md:text-7xl">
+          <h1 className="paint text-[3.4rem] md:text-[5.6rem]">
             Privacy Policy
           </h1>
         </div>

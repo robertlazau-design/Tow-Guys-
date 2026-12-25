@@ -10,6 +10,7 @@ import SERVICE_AREAS from './data/serviceAreas';
 import SERVICES from './data/services';
 import MobileMenu from './components/MobileMenu';
 import SendLocation from './components/SendLocation';
+import Looks from './road/Looks';
 
 const TEL = 'tel:9712227994';
 
@@ -91,7 +92,7 @@ export default function App() {
   useEffect(() => setIsMenuOpen(false), [pathname]);
 
   return (
-    <div className="min-h-screen flex flex-col font-sans selection:bg-[var(--orange)] selection:text-[var(--ink)]">
+    <div className="min-h-screen flex flex-col font-sans selection:bg-[var(--hot)] selection:text-[var(--hot-ink)]">
       <Header isMenuOpen={isMenuOpen} openMenu={() => setIsMenuOpen(true)} />
       <MobileMenu isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
       <div className="flex-1 flex flex-col">
@@ -105,6 +106,7 @@ export default function App() {
       </div>
       <Footer />
       <PhoneBar />
+      <Looks />
     </div>
   );
 }

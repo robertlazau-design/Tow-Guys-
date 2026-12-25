@@ -19,8 +19,12 @@ for n in ('shadow','shadow-deck'):
     if has(n): print(n,sv(clean(Image.open(f'out/{n}.png')),n,40,60))
 for n in ('load-car','load-pickup','load-bike','load-bike-straps','load-digger','wrecker'):
     if has(n): print(n,sv(clean(Image.open(f'out/{n}.png')),n,80,85))
-for n in ['p%d'%i for i in range(1,9)]+['fir1','fir2']:
-    if has(n): print(n,sv(clean(Image.open(f'out/{n}.png')),n,74,70))
-for n,q in (('asphalt',66),('concrete',55),('gravel',50),('grass',50)):
-    i=Image.open(f'out/{n}.png'); print(n,sv(i,n,q))
-w=Image.open('out/worn.png'); print('worn',sv(w,'worn',10,40))
+from PIL import ImageEnhance
+# parked cars stay in the background: most of their color taken out, so Truck 22 is the one that has any
+for n in ['p%d'%i for i in range(1,9)]:
+    if has(n): print(n,sv(ImageEnhance.Color(clean(Image.open(f'out/{n}.png'))).enhance(.22),n,74,70))
+for n in ('fir1','fir2'):
+    if has(n): print(n,sv(ImageEnhance.Color(clean(Image.open(f'out/{n}.png'))).enhance(.72),n,74,70))
+for n in ('hoodup','flat','police','wreck','junk','classic','cone'):
+    if has(n): print(n,sv(clean(Image.open(f'out/{n}.png')),n,*((60,45) if n=='junk' else (78,80))))
+if has('rail'): print('rail',sv(Image.open('out/rail.png').convert('RGB'),'rail',74))
