@@ -59,6 +59,7 @@ The home page is one road seen from above. The visitor is in the right lane with
 - There is one truck (`.run`), fixed to the screen. Scrolling only picks where it should be (`data-at`: home, low, away); CSS transitions and Web Animations take it there. Never set its position from `scrollY`.
 - `.run-sway` adds a few pixels of drift while riding, from a smoothed copy of the scroll.
 - The page holds still for the job (`.stage-pin`). When the pickup doesn't fit on the screen (a phone on its side, very large text) `drive.ts` adds `is-tall` and it scrolls normally, so the button can always be reached.
+- The job starts when the pickup is pinned, or 180 ms after someone stops scrolling just short of it; then the truck moves over to line up with the car (`--off`).
 - A load is only put on or taken off the truck in one step when it's off screen. In sight, it's always winched.
 - Measure screen height with `.run-svh` (100svh), not `innerHeight`, which jumps when a phone's address bar hides.
 - To test it, drag with real touch events. Chrome's `synthesizeScrollGesture` can silently do nothing.

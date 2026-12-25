@@ -70,6 +70,7 @@ export function startDrive(root: HTMLElement) {
     load().classList.toggle('is-on', job3 === 'loaded');
     parked().style.visibility = job3 === 'loaded' && at !== 'away' ? 'hidden' : 'visible';
     truck.classList.remove('is-working', 'is-open');
+    run.style.removeProperty('--off');
   };
   const play = (el: HTMLElement, from: Keyframe, to: Keyframe, duration: number, easing: string) => {
     const a = el.animate([from, to], { duration, easing, fill: 'forwards' });
@@ -203,13 +204,28 @@ export function startDrive(root: HTMLElement) {
     if (Math.abs(s - d) > 0.05 || Math.abs(v) > 0.5 || Math.abs(leanV) > 0.05 || Math.abs(want - lean) > 0.05 || Math.abs(riding - weight) > 0.004) raf = requestAnimationFrame(tick);
     else { raf = 0; last = 0; }
   };
-  const onScroll = () => { update(); if (!raf) raf = requestAnimationFrame(tick); };
+  // Stopped just short of the pickup? The truck lines itself up with the car and gets on with it.
+  let idle = 0;
+  const settle = () => {
+    const short = pinStart - window.scrollY;
+    if (job3 !== 'waiting' || at !== 'low' || short < 2 || short > vh * 0.3) return;
+    run.style.setProperty('--off', `${short.toFixed(1)}px`);
+    doJob();
+  };
+  const onScroll = () => {
+    update();
+    if (!raf) raf = requestAnimationFrame(tick);
+    clearTimeout(idle);
+    idle = window.setTimeout(settle, 180);
+  };
 
   const onArrive = (e: TransitionEvent) => { if (e.target === run) update(); };
 
   // A new pick mid-page: put the new load where the old one was
   const mo = new MutationObserver(() => {
     if (job3 === 'working') { stop(); cable.style.opacity = ''; job3 = 'waiting'; rest(); parked().style.visibility = 'visible'; update(); } else rest();
+    clearTimeout(idle);
+    idle = window.setTimeout(settle, 400);
   });
   mo.observe(q('.run .t-loads'), { childList: true });
 
@@ -226,6 +242,7 @@ export function startDrive(root: HTMLElement) {
     ro.disconnect();
     mo.disconnect();
     cancelAnimationFrame(raf);
+    clearTimeout(idle);
     window.removeEventListener('scroll', onScroll);
     run.removeEventListener('transitionend', onArrive);
   };
