@@ -31,7 +31,7 @@ The website for Tow Guys 24HR Roadside, a 24/7 towing company in Gresham, Oregon
 
 Every page is one road seen from above. The visitor is in the right lane, Truck 22 is in the other one, coming toward them.
 
-**Home.** The first screen is being chosen (Dec 26, 2026): the owner didn't like the phone number painted in three big stacked rows. `src/road/Opening.tsx` holds three openings (a highway sign over the road, words first with the number on the button, two painted rows) and three letterings for the number, with a switcher that is for previews only. Once he picks, keep one of each and delete the rest; the file says what to remove. Then the truck backs up to a stalled car, slides its deck out, winches the car on, then rides along past a real scene for each service, over a rail crossing, under an overpass and past the towns. Then the white wrecker clears a reserved parking spot, the reviews are a crosswalk, and the page ends at the yard.
+**Home.** The phone number sits on a navy panel painted in the lane, in two rows, (971) then 222-7994, in license-plate style lettering. The owner turned down the first version, digits painted in three big stacked rows, so don't go back to that; the other openings he passed on are in commit `296ab3a`. Then the truck backs up to a stalled car, slides its deck out, winches the car on, then rides along past a real scene for each service, over a rail crossing, under an overpass and past the towns. Then the white wrecker clears a reserved parking spot, the reviews are a crosswalk, and the page ends at the yard.
 
 **Service pages.** The truck rides beside the whole page. Each one shows its own job:
 
@@ -51,7 +51,7 @@ Every page is one road seen from above. The visitor is in the right lane, Truck 
 - **Everything is sized in metres.** `--m` in `src/road/road.css` is how many pixels one metre gets. Trucks, lanes, stalls and spacing all use it. `--cl` is where the double line runs; `--lane` is the middle of the truck's lane.
 - **Short words go on the road, long ones on an overpass.** A phone's lane fits about 24 letters of body text, so anything longer than a few lines goes in `<Overpass>` (navy, or `pale`). The truck drives under it.
 - **Colors** (Robert picked "Concrete" on Dec 25, 2026): pale road, navy words, and orange. `--hot` is only for calling and texting. `--paint` is words on the road, `--slab` is a painted block, `--slab-ink` is words on it. All pairs pass 4.5:1. The two sets he passed on are in commit `ecf3db2`.
-- **Type:** the lettering (`.paint`, font "Tow Guys") is Alumni Sans stretched the way letters are painted on a road, and its font size equals the height of a capital. It has capitals, numbers and basic punctuation only (no dashes longer than a hyphen). Schibsted Grotesk is for everything you read. Both self-hosted, with their licenses.
+- **Type:** the lettering (`.paint`, font "Tow Guys") is Alumni Sans stretched the way letters are painted on a road, and its font size equals the height of a capital. It has capitals, numbers and basic punctuation only (no dashes longer than a hyphen). The big phone number (first screen and footer) has its own font, "Tow Guys Number" (`--digits`): Barlow Semi Condensed cut down to digits, brackets and a dash. Schibsted Grotesk is for everything you read. All self-hosted, with their licenses.
 - **`Fit`** sizes each painted line to fill the lane, using letter widths in `src/road/letters.ts`, so it's right in the HTML before any script runs.
 - **Lists in `services.ts`:** the part before the `|` is painted big, the rest follows in plain text.
 - **Shapes:** square corners. No pills, glows, tickers, icon tiles or gradient text.
@@ -69,7 +69,6 @@ Every page is one road seen from above. The visitor is in the right lane, Truck 
 | `Place.tsx` | Each town's own ground |
 | `Scene.tsx` | What's waiting at the side of the road for each service |
 | `Verge.tsx` | Firs, only at 1100px and wider |
-| `Opening.tsx` | Home's first screen, and the preview switcher |
 | `Fit.tsx`, `letters.ts` | Painted lines that fill their lane |
 | `Roads.tsx` | Keeps names like I-84 in one piece at a line break |
 | `road.css`, `pages.css` | Styles. Both are imported at the top of `index.css`, right after Tailwind |

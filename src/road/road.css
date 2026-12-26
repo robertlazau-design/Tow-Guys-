@@ -4,6 +4,7 @@
 
 /* The painted lettering. Its font-size is the height of a capital. */
 @font-face { font-family: "Tow Guys"; font-weight: 900; font-display: swap; src: url("/fonts/towguys.woff2") format("woff2"); }
+@font-face { font-family: "Tow Guys Number"; font-weight: 700; font-display: swap; src: url("/fonts/towguys-number.woff2") format("woff2"); }
 
 :root {
   --m: min(11.8vw, 7.2svh);
@@ -14,6 +15,7 @@
   --gut: 16px;
   --edge: 14px;
   --lettering: "Tow Guys";
+  --digits: "Tow Guys Number", "Arial Narrow", sans-serif;
 
   /* Two quiet colors and one hot one: pale road, ink-blue lettering, and orange only for calling and texting. */
   --road: #cbccc7;
@@ -171,84 +173,26 @@
 @keyframes tg-strobe { 0%, 24% { opacity: 1; } 12%, 36%, 100% { opacity: 0; } }
 @keyframes tg-hazard { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
 
-/* ── First screen ─────────────────────────────────────────────────────────── */
-@font-face { font-family: "Number Sign"; font-weight: 800; font-display: swap; src: url("/fonts/number-sign.woff2") format("woff2"); }
-@font-face { font-family: "Number Plate"; font-weight: 700; font-display: swap; src: url("/fonts/number-plate.woff2") format("woff2"); }
+/* ── First screen: the number in two rows on a panel painted in your lane ───── */
 .hero { position: relative; min-height: calc(100svh - var(--head)); }
 .hero-truck { position: absolute; z-index: 2; left: calc(var(--lane) - 1.75 * var(--m)); top: calc(var(--yride) - var(--head)); }
-.hero-in { position: relative; z-index: 3; display: flex; flex-direction: column; gap: 20px; padding: 18px var(--edge) calc(var(--bar) + 20px) calc(var(--cl) + var(--gut)); }
-.hero h1 { font-size: clamp(1rem, 4.3vw, 1.25rem); font-weight: 700; line-height: 1.24; text-wrap: pretty; }
+.hero-in { position: relative; z-index: 3; display: flex; flex-direction: column; gap: 22px; padding: 18px var(--edge) calc(var(--bar) + 20px) calc(var(--cl) + var(--gut)); }
+.hero h1 { font-size: clamp(1.125rem, 5.4vw, 1.5rem); font-weight: 700; line-height: 1.2; text-wrap: pretty; }
+/* its font-size is the height of a digit; --w is how many of those the longer row is wide (tools/road/number_font.py) */
+.hero-number { --w: 5.467; --lead: 0.3em; display: block; margin-right: calc(-1 * var(--edge)); padding: 20px var(--edge) 22px 14px; color: var(--slab-ink); background: var(--slab); font-family: var(--digits); font-weight: 700; }
+.hero-number:focus-visible { outline-color: var(--ring); }
 .hero-proof { display: flex; flex-direction: column; gap: 2px; font-weight: 600; font-size: clamp(0.8125rem, 3.7vw, 1rem); line-height: 1.35; }
 .hero-proof a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .hero-call { display: none; }
-
-/* the number's lettering: its font-size is the height of a digit */
-.num { font-family: "Number Sign", sans-serif; font-weight: 800; --w: var(--sign); --lead: 0.3em; }
-[data-number="plate"] .num { font-family: "Number Plate", sans-serif; font-weight: 700; --w: var(--plate); }
-[data-number="block"] .num { font-family: var(--lettering), sans-serif; font-weight: 900; --w: var(--block); --lead: 0.14em; }
-.num .fit + .fit { margin-top: 0.3em; }
-[data-number="block"] .num .fit + .fit { margin-top: 0.14em; }
-
-/* 1. on a highway sign over the road: panel, border line, two posts, and its shadow on whatever is under it */
-.gantry { position: relative; z-index: 4; padding: 10px 8px 0; }
-.gantry-sign { position: relative; display: grid; gap: 13px; padding: 17px 17px 20px; color: var(--slab-ink); background: var(--slab); box-shadow: inset 0 0 0 5px var(--slab), inset 0 0 0 8px var(--slab-ink), 0 2px 0 #0b1430; }
-.gantry::after { content: ""; position: absolute; z-index: -1; inset: 34px 0 calc(-0.95 * var(--m)) 18px; background: rgb(14 18 34 / 0.42); }
-.gantry :focus-visible { outline-color: currentColor; }
-.gantry a { display: block; }
-[data-open="1"] .hero-in { padding-top: calc(1.75 * var(--m)); gap: 16px; }
-[data-open="1"] .hero-words { --max: 12svh; }
-
-/* 2. words first, the number on the button */
-.hero-side { display: grid; gap: 18px; justify-items: start; }
-.hero-button { width: 100%; flex-direction: column; align-items: stretch; justify-content: center; gap: 9px; min-height: 84px; padding: 13px 12px 15px; }
-.hero-button small { font-size: 1rem; font-weight: 700; line-height: 1.2; text-align: left; }
-[data-open="2"] .hero-words { --max: calc((100svh - 400px) / 3); --lead: 10px; }
-
-/* 3. painted in two rows */
-[data-open="3"] .hero-in { gap: 22px; }
-[data-open="3"] h1 { font-size: clamp(1.125rem, 5.4vw, 1.5rem); line-height: 1.2; }
-.hero-two { display: block; margin-inline: 0 calc(-1 * var(--edge)); padding: 20px var(--edge) 22px 14px; color: var(--slab-ink); background: var(--slab); }
-.hero-two:focus-visible { outline-color: var(--ring); }
-
 @media (min-width: 700px) {
   .hero-in { min-height: calc(100svh - var(--head)); justify-content: center; align-items: flex-start; padding-block: 24px 40px; }
-  .hero-in > .paint, .hero-two { width: 100%; }
+  .hero h1 { font-size: clamp(1.25rem, 1.9vw, 1.9rem); max-width: 24em; }
+  .hero-number { width: fit-content; margin: 0; padding: 28px 34px 32px; }
+  .hero-number .fitbox { width: min(calc(100vw - var(--cl) - var(--gut) - var(--edge) - 68px), calc(13svh * var(--w))); }
   .hero-proof { flex-direction: row; flex-wrap: wrap; gap: 4px 22px; font-size: 1.0625rem; }
   .hero-call { display: inline-flex; }
-  .hero h1, [data-open="3"] h1 { font-size: clamp(1.25rem, 1.9vw, 1.9rem); max-width: 24em; }
-  .gantry { padding: clamp(14px, 2.6svh, 26px) max(16px, 3vw) 0; }
-  .gantry-sign { padding: clamp(24px, 4svh, 40px) clamp(28px, 3vw, 48px) clamp(28px, 4.6svh, 46px); gap: clamp(14px, 2.6svh, 26px); }
-  .gantry .num { --max: 18svh; }
-  [data-open="1"] .hero-in { min-height: 0; justify-content: flex-start; padding-top: calc(1.4 * var(--m)); gap: 24px; }
-  [data-open="1"] .hero-words { --max: 11svh; }
-  .hero-button { width: min(100%, 25rem); padding: 18px 22px 22px; gap: 12px; }
-  .hero-button small { font-size: 1.125rem; }
-  [data-open="2"] .hero-words { --max: 13.5svh; --lead: 14px; }
-  .hero-two { width: fit-content; min-width: min(100%, 30rem); margin: 0; padding: 28px 34px 32px; --max: 13svh; }
-  .hero-two .fitbox { width: min(calc(100vw - var(--cl) - var(--gut) - var(--edge) - 68px), calc(13svh * var(--w))); }
 }
-@media (orientation: landscape) and (max-height: 500px) { .hero .hero-call { display: none; } .hero h1 { font-size: 1.0625rem !important; } }
-@media (min-width: 1300px) and (min-height: 560px) {
-  [data-open="2"] .hero-in { flex-direction: row; align-items: center; justify-content: flex-start; gap: 4vw; }
-  [data-open="2"] .hero-words { width: auto; flex: none; }
-  [data-open="2"] .hero-words .fitbox { container-type: normal; }
-  [data-open="2"] .hero-words .fit { font-size: min(18svh, 9.6vw); }
-  [data-open="2"] .hero-side { flex: 1; min-width: 0; gap: 24px; }
-  .hero-button { width: min(100%, 30rem); }
-}
-/* the footer's number wears the same lettering */
-[data-number="sign"] .foot-number { font-family: "Number Sign", sans-serif; font-weight: 800; font-size: calc((100vw - 2 * max(16px, 3vw)) / 9.42); }
-[data-number="plate"] .foot-number { font-family: "Number Plate", sans-serif; font-weight: 700; font-size: calc((100vw - 2 * max(16px, 3vw)) / 7.84); }
-
-/* PREVIEW ONLY: the opening switcher (road/Opening.tsx) */
-.switch { position: absolute; z-index: 5; left: 8px; top: calc(100svh - var(--head) - var(--bar) - 104px); display: grid; gap: 4px; padding: 5px; background: #fff; box-shadow: 0 2px 10px rgb(0 0 0 / 0.35); }
-.switch div { display: grid; grid-template-columns: repeat(3, 44px); gap: 4px; }
-.switch button { height: 40px; border: 2px solid #c9cbce; background: #fff; color: #131416; font-weight: 800; font-size: 17px; line-height: 1; cursor: pointer; }
-.switch button[aria-pressed="true"] { background: #131416; border-color: #131416; color: #fff; }
-.switch [data-n="sign"] { font-family: "Number Sign"; font-weight: 800; font-size: 13px; }
-.switch [data-n="plate"] { font-family: "Number Plate"; font-weight: 700; font-size: 15px; }
-.switch [data-n="block"] { font-family: var(--lettering); font-weight: 900; font-size: 20px; }
-@media (min-width: 768px) { .switch { left: 16px; } }
+@media (orientation: landscape) and (max-height: 500px) { .hero .hero-call { display: none; } .hero h1 { font-size: 1.0625rem; } }
 
 /* ── The stalled car: the page holds still while the truck does the job ─────── */
 .route { position: relative; }

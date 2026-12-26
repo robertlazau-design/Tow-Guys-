@@ -99,7 +99,7 @@ body {
 .foot li a:hover, .legal a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .two { columns: 2; }
 .social { width: 44px; height: 44px; display: grid; place-items: center; }
-.foot-number { grid-column: 1 / -1; width: fit-content; white-space: nowrap; font-family: var(--lettering), "Arial Narrow", sans-serif; font-weight: 900; font-size: calc((100vw - 2 * max(16px, 3vw)) / 5.66); line-height: 1.04; }
+.foot-number { grid-column: 1 / -1; width: fit-content; white-space: nowrap; font-family: var(--digits); font-weight: 700; font-size: calc((100vw - 2 * max(16px, 3vw)) / 7.84); line-height: 1.04; }
 .foot-yard img { display: block; width: 100%; height: auto; margin-top: -5vw; -webkit-mask-image: linear-gradient(transparent, #000 26%); mask-image: linear-gradient(transparent, #000 26%); }
 .legal { display: flex; justify-content: space-between; gap: 20px; padding: 14px max(16px, 3vw); background: var(--ink); font-size: 1rem; }
 .legal a { padding-block: 4px; }
