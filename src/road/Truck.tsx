@@ -40,7 +40,7 @@ const m = (n: number) => `calc(${n.toFixed(3)} * var(--m))`;
 const set = (name: string) => `/road/${name}-300.webp 300w, /road/${name}-525.webp 525w`;
 const SIZES = '(min-width: 1100px) 225px, 165px';
 
-export const Layer = ({ name, eager }: { name: string; eager?: boolean }) => (
+const Layer = ({ name, eager }: { name: string; eager?: boolean }) => (
   <img className={`t-${name}`} src={`/road/${name}-525.webp`} srcSet={set(name)} sizes={SIZES} alt="" width={525} height={1470} loading={eager ? 'eager' : 'lazy'} decoding="async" {...(eager ? { fetchPriority: 'high' as const } : {})} />
 );
 

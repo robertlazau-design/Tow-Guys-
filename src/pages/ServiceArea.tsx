@@ -150,7 +150,7 @@ export default function ServiceArea() {
         {/* The town's own name, painted in the lane. The H1 below says it in full. */}
         <p className="paint town" aria-hidden="true"><Fit lines={city.name.split(' ')} /></p>
         <h1 className="town-h1">24/7 Emergency Towing &amp; Roadside Assistance in {city.name}, OR</h1>
-        <p className="ptop-lead">{city.tagline}</p>
+        <p className="ptop-lead"><Roads text={city.tagline} /></p>
         <div className="ptop-go">
           <MagneticLink href={PHONE_HREF} data-spot="hero" id={`cta-call-${city.slug}`} className="btn btn-call btn-big">
             <Phone className="w-7 h-7" /> <span><b>Call now</b><small>{PHONE}</small></span>

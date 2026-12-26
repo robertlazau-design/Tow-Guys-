@@ -76,13 +76,16 @@ Every page is one road seen from above. The visitor is in the right lane, Truck 
 **Keeping the truck smooth.** A phone scrolls the page on one thread and runs scripts on another, so anything a script pins to the page trembles.
 
 - **Inner pages** use no script at all: the truck is CSS `position: sticky` (`.ride-in`). The night truck and the changing loads are copies fixed at the same spot (`.rig`), each seen only through its own stretch of road (`clip-path: inset(0)`), so the line between them wipes across.
-- **Home** has one truck (`.run`), fixed to the screen. Scrolling only picks where it should be (`data-at`: home, low, away); CSS transitions and Web Animations take it there. Never set its position from `scrollY`.
+- **Home** has one truck (`.run`), fixed to the screen. Scrolling only picks where it should be (`at`: home, low, away) and `glide()` takes it there. Each move is worked out from the truck's position, speed and acceleration at that moment and played as keyframes on the graphics layer, so changing its mind halfway never kicks. Don't go back to CSS transitions for this: they restart at a new speed when interrupted. Never set its position from `scrollY`.
+- If it's called back while it's driving off, it either stops short or finishes leaving first; it doesn't turn around mid-screen. It leaves the first screen at 170 px of scroll and comes back only above 70, so a small thumb movement can't flip it.
+- Every animation on the truck needs `fill: 'both'`. Safari's clock can read a moment ahead during a scroll, and with `forwards` the truck blinks to where it's going for one frame. Chrome never shows this, so test in WebKit too (`webkit2gtk-driver` with Selenium works on Linux).
+- The moving truck takes over from the parked one (`.hero-truck`) only when its pictures are decoded, from exactly the same spot, on whole pixels.
 - `.run-sway` adds a few pixels of drift while riding, from a smoothed copy of the scroll.
 - The page holds still for the job (`.stage-pin`). When the pickup doesn't fit on the screen (a phone on its side, very large text) `drive.ts` adds `is-tall` and it scrolls normally, so the button can always be reached.
-- The job starts when the pickup is pinned, or 180 ms after someone stops scrolling just short of it; then the truck moves over to line up with the car (`--off`).
+- The job starts when the pickup is pinned, or 180 ms after someone stops scrolling just short of it; then the truck moves over to line up with the car (`off`). The stalled car stays hidden while the truck is over its spot.
 - A load is only put on or taken off the truck in one step when it's off screen. In sight, it's always winched.
 - Measure screen height with `.run-svh` (100svh), not `innerHeight`, which jumps when a phone's address bar hides.
-- To test it, drag with real touch events. Chrome's `synthesizeScrollGesture` can silently do nothing.
+- To test it, look at speed changes from frame to frame, not just trembling, and try slow, normal and stop-and-go scrolling. Drag with real touch events. Chrome's `synthesizeScrollGesture` can silently do nothing.
 - Without JavaScript or with reduced motion, `.run` is hidden and parked, loaded trucks show instead (`.hero-truck`, `.ride`), and the wrecker is hidden.
 - Truck pictures are 3.5 m by 9.8 m and share one frame. A new load needs its edges in metres added to `LOADS`.
 

@@ -6,7 +6,7 @@ import type { GalleryImage } from '../data/serviceAreas';
 import { ems } from './letters';
 import Fit from './Fit';
 import Roads from './Roads';
-import Truck, { Layer, LoadPicture, onDeck, Wrecker, type AnyLoad } from './Truck';
+import Truck, { Wrecker, type AnyLoad } from './Truck';
 import Verge from './Verge';
 
 // The inner pages are one road too. Truck 22 rides beside whatever you're reading, held by CSS
@@ -25,11 +25,10 @@ export default function Ride({ load, wrecker, children }: { load?: AnyLoad; wrec
 type Trees = React.ComponentProps<typeof Verge>['trees'];
 
 /** A stretch of road with words painted in your lane. */
-export function Lane({ className = '', trees = [['l', 12, 2], ['r', 48, 1], ['l', 78, 1]], swap, children, ...rest }: { trees?: Trees; swap?: AnyLoad } & React.HTMLAttributes<HTMLElement>) {
+export function Lane({ className = '', trees = [['l', 12, 2], ['r', 48, 1], ['l', 78, 1]], children, ...rest }: { trees?: Trees } & React.HTMLAttributes<HTMLElement>) {
   return (
     <section className={`line ${className}`} {...rest}>
       <Verge trees={trees} />
-      {swap && <div className="swap swap-all"><Swap load={swap} /></div>}
       <div className="lane">{children}</div>
     </section>
   );
@@ -65,11 +64,9 @@ export function Night({ children, ...rest }: { children: React.ReactNode } & Rea
   );
 }
 
-/** What's on the deck while this stretch goes by. The truck underneath never moves. */
+/** The truck's lane with something else on the deck, seen only while this stretch goes by. */
 export const Swap = ({ load }: { load: AnyLoad }) => (
-  <div className="rig" aria-hidden="true">
-    <div className="truck"><LoadPicture load={load} v={onDeck(load)} className="is-on" /><Layer name="cab" /></div>
-  </div>
+  <div className="swap" aria-hidden="true"><div className="rig"><Truck load={load} /></div></div>
 );
 
 /** An overpass: full width, for anything longer than a few words. */

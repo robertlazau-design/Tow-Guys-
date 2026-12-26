@@ -6,8 +6,10 @@
 .wrecker img { display: block; width: 100%; height: 100%; max-width: none; }
 /* the same truck, in the same place on screen, seen only through its own stretch of road */
 .rig { position: fixed; left: calc(var(--lane) - 1.75 * var(--m)); top: var(--yride); pointer-events: none; }
-.swap { position: absolute; z-index: 0; inset-block: 0; left: calc(-1 * (var(--cl) + var(--gut))); width: 100vw; clip-path: inset(0); pointer-events: none; }
-.swap-all { left: 0; z-index: 3; }
+/* its own piece of the lane, from the left edge to the double line */
+.swap { --c1: calc(1.15 * var(--m)); --c2: calc(2.95 * var(--m)); --w: calc(0.62 * var(--m)); --y: calc(0.1 * var(--m)); position: absolute; z-index: 0; inset-block: 0; left: calc(var(--lane) - 2.05 * var(--m) - var(--cl) - var(--gut)); width: calc(var(--cl) - var(--lane) + 2.2 * var(--m)); clip-path: inset(0); pointer-events: none;
+  background: linear-gradient(270deg, var(--line) var(--y), transparent 0 calc(2 * var(--y)), var(--line) 0 calc(3 * var(--y)), transparent 0), linear-gradient(90deg, transparent calc(var(--c1) - var(--w)), var(--wheel) var(--c1), transparent calc(var(--c1) + var(--w)), transparent calc(var(--c2) - var(--w)), var(--wheel) var(--c2), transparent calc(var(--c2) + var(--w))), var(--road) var(--road-img) 0 0 / 420px; }
+@media (min-width: 1100px) { .swap { border-left: 7px solid var(--line); } }
 
 /* ── First screen ─────────────────────────────────────────────────────────── */
 .ptop { min-height: calc(100svh - var(--head)); }
@@ -48,9 +50,7 @@
 .stops-swap li + li { margin: 0; }
 .stops-swap li { min-height: 62svh; display: grid; align-content: center; padding-block: 48px; }
 .stops-swap li:first-child { align-content: start; padding-top: 0; min-height: 60svh; }
-.stops-swap .swap { border-top: calc(0.1 * var(--m)) solid var(--line); }
-.stops-swap li:first-child .swap { top: calc(-6 * var(--m)); border: 0; }
-.stops-swap li:last-child .swap { bottom: -10px; }
+.stops-swap li + li::before { content: ""; position: absolute; z-index: 1; top: 0; left: calc(-1 * (var(--cl) + var(--gut))); width: 100vw; height: calc(0.1 * var(--m)); background: var(--line); }
 @media (min-width: 700px) {
   .sign { font-size: 1.625rem; }
   .stops .fit, .night .fit { --max: 12svh; }

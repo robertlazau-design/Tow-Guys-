@@ -17,9 +17,10 @@ const PHONE      = '(971) 222-7994';
 const PHONE_HREF = 'tel:9712227994';
 const SITE_URL   = 'https://www.towguysgresham.com';
 
-/** What Truck 22 carries. (Flatbed changes as you go, roadside is on its way out empty, impound has its own truck.) */
+/** What Truck 22 carries. (Flatbed starts with this and changes as you go, roadside is on its way out empty, impound has its own truck.) */
 const ON_THE_DECK: Record<string, AnyLoad | undefined> = {
   'emergency-towing': 'car',
+  'flatbed-towing': 'suv',
   'accident-recovery': 'pickup',
   'junk-car-removal': 'junk',
 };
@@ -128,7 +129,7 @@ export default function ServicePage() {
         <script type="application/ld+json">{JSON.stringify(buildBreadcrumbJsonLd(service))}</script>
       </Helmet>
 
-      <Lane className="ptop" swap={flatbed ? DECKS[0] : undefined} trees={[['l', 48, 1], ['r', 4, 2], ['l', -14, 2], ['r', 58, 1]]}>
+      <Lane className="ptop" trees={[['l', 48, 1], ['r', 4, 2], ['l', -14, 2], ['r', 58, 1]]}>
         <nav aria-label="Breadcrumb" className="crumb">
           <Link to="/">Home</Link> <span aria-hidden="true">/</span> <span>{service.name}</span>
         </nav>
@@ -139,11 +140,11 @@ export default function ServicePage() {
         </MagneticLink>
       </Lane>
 
-      <Lane className={flatbed ? 'stops stops-swap' : 'stops'} trees={[['r', 6, 1], ['l', 22, 2], ['r', 44, 2], ['l', 62, 1], ['r', 82, 1]]}>
+      <Lane className={flatbed ? 'stops stops-swap' : 'stops'} trees={flatbed ? [['r', 6, 1], ['r', 34, 2], ['r', 62, 1]] : [['r', 6, 1], ['l', 22, 2], ['r', 44, 2], ['l', 62, 1], ['r', 82, 1]]}>
         <h2 className="sign">What we handle</h2>
         <ul>
           {flatbed
-            ? stops.map((t, i) => <li key={t}><div className="swap"><Swap load={DECKS[i]} /></div><div className="stop-words"><Painted text={t} /></div></li>)
+            ? stops.map((t, i) => <li key={t}>{i > 0 && <Swap load={DECKS[i]} />}<div className="stop-words"><Painted text={t} /></div></li>)
             : stops.map((t, i) => <Stop key={t} text={t} scene={scenes[i]} />)}
         </ul>
       </Lane>

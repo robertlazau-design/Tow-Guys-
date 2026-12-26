@@ -49,6 +49,10 @@
   --yride: calc(var(--head) + max(6px, (100svh - var(--head) - var(--bar) - 9.8 * var(--m)) / 2));
   --ylow: calc(var(--head) + 6.35 * var(--m));
 }
+/* on whole pixels, so the parked truck and the moving one are drawn exactly alike */
+@supports (top: round(1px, 1px)) {
+  :root { --yride: round(var(--head) + max(6px, (100svh - var(--head) - var(--bar) - 9.8 * var(--m)) / 2), 1px); }
+}
 
 /* ── The road ─────────────────────────────────────────────────────────────── */
 .road, .asphalt {
@@ -132,11 +136,9 @@
 
 /* The one that moves: fixed to the screen, taken from place to place by the graphics layer. */
 .run { display: none; position: fixed; z-index: 2; top: 0; left: calc(var(--lane) - 1.75 * var(--m)); pointer-events: none; }
-.is-live .run { display: block; will-change: transform; transform: translate3d(0, var(--yride), 0); transition: transform 1.35s cubic-bezier(0.35, 0.05, 0.2, 1); }
-.is-live .run[data-at="low"] { transform: translate3d(0, calc(var(--ylow) + var(--off, 0px)), 0); transition: transform 1.3s cubic-bezier(0.16, 0.75, 0.3, 1); }
-.is-live .run[data-at="away"] { transform: translate3d(0, calc(100lvh + 1.6 * var(--m)), 0); transition: transform 1.15s cubic-bezier(0.5, 0, 0.85, 0.5); }
-.is-live .run[data-at="above"] { transform: translate3d(0, calc(-11.5 * var(--m)), 0); }
-.is-live .run.is-cut { transition: none; }
+/* there from the start but unseen, so its pictures are ready when drive.ts hands over to it */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) { .run { display: block; opacity: 0; will-change: transform; } }
+.is-live .run { display: block; opacity: 1; }
 .run-svh { position: absolute; width: 0; height: 100svh; visibility: hidden; }
 .run-sway { will-change: transform; transform-origin: 50% 33%; }
 .run :is(.t-bed, .t-load, .t-cable) { will-change: transform; backface-visibility: hidden; }
@@ -209,7 +211,7 @@
 .stage { position: relative; }
 .stage-pin { position: relative; min-height: calc(17 * var(--m)); }
 .stage-in { position: relative; z-index: 3; padding: 22px var(--edge) 22px calc(var(--cl) + var(--gut)); }
-.stage-car { position: absolute; z-index: 1; left: calc(var(--lane) - 1.75 * var(--m)); top: 0; width: calc(3.5 * var(--m)); height: calc(9.8 * var(--m)); margin-top: calc(6.35 * var(--m)); pointer-events: none; }
+.stage-car { transition: opacity 0.25s; position: absolute; z-index: 1; left: calc(var(--lane) - 1.75 * var(--m)); top: 0; width: calc(3.5 * var(--m)); height: calc(9.8 * var(--m)); margin-top: calc(6.35 * var(--m)); pointer-events: none; }
 .ride { position: absolute; z-index: 2; left: calc(var(--lane) - 1.75 * var(--m)); top: calc(6.35 * var(--m)); bottom: 0; pointer-events: none; }
 .ride-in { position: sticky; top: var(--yride); }
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {

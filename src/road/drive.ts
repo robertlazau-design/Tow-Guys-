@@ -4,8 +4,10 @@
 // A phone scrolls the page on one thread and runs scripts on another, so anything a
 // script pins to the page trembles. Instead there is one truck, fixed to the screen.
 // Scrolling only decides where it should be (home, away, at the car, riding along),
-// and timed animations that run on the graphics layer take it there.
-// The page hands over while everything on screen is standing still.
+// and animations that run on the graphics layer take it there.
+// Every move starts with the position, speed and acceleration the last one had, so the truck
+// can change its mind halfway without a kick. The page hands over the car while everything
+// on screen is standing still.
 //
 // Without this script, or with reduced motion, the parked trucks in the page show instead.
 import { COS, DECK_Z, LOADS, NOSE_AT, SIN, SLIDE, TOP, type LoadKey } from './Truck';
@@ -29,7 +31,7 @@ export function startDrive(root: HTMLElement) {
   const lot = q('.lot-stage');
   const job = q('.lot-job');
 
-  let m = 1, vh = 1, head = 0;
+  let m = 1, vh = 1, head = 0, yride = 0, ylow = 0, off = 0;
   let pinStart = 0, pinEnd = 0, townsEnd = 0, lotMid = 0;
   let at: At = 'home';
   let job3: 'waiting' | 'working' | 'loaded' = 'waiting';
@@ -42,6 +44,63 @@ export function startDrive(root: HTMLElement) {
   const up = (v: number) => `translate3d(0, ${(-v * m).toFixed(2)}px, 0)`;
   const deckV = (k: LoadKey, slide = 0) => (LOADS[k].deck + slide) * SIN + DECK_Z * COS;
 
+  // ── Moving the truck ───────────────────────────────────────────────────────
+  // Distance left = (A + B t + C t²) e^(-w t): no overshoot, and position, speed and acceleration
+  // all carry over when it's given somewhere new to be. Sampled into keyframes for the graphics layer.
+  const now = () => Number(document.timeline.currentTime ?? performance.now());
+  let g = { to: 0, A: 0, B: 0, C: 0, w: 1, t0: 0 };
+  let gliding: Animation | null = null;
+  let soon = 0; // fires when it's as good as there
+  const where = (t: number, k = g) => {
+    const s = Math.max(0, (t - k.t0) / 1000), e = Math.exp(-k.w * s), q = k.A + k.B * s + k.C * s * s, dq = k.B + 2 * k.C * s;
+    return { y: k.to + q * e, v: (dq - k.w * q) * e, a: (2 * k.C - 2 * k.w * dq + k.w * k.w * q) * e };
+  };
+  const shift = (y: number) => `translate3d(0, ${y.toFixed(2)}px, 0)`;
+  /** Puts it somewhere at once. Only for when it can't be seen, or is already there. */
+  const place = (y: number) => {
+    gliding?.cancel(); gliding = null; clearTimeout(soon);
+    g = { to: y, A: 0, B: 0, C: 0, w: 1, t0: now() };
+    run.style.transform = shift(y);
+  };
+  const glide = (to: number, w: number) => {
+    const t0 = now(), { y, v, a } = where(t0);
+    if (Math.abs(g.to - to) < 0.5 && gliding) return;
+    if (Math.abs(y - to) < 0.5 && Math.abs(v) < 4) { place(to); update(); return; }
+    const A = y - to, B = v + w * A, C = (a + 2 * w * B - w * w * A) / 2;
+    g = { to, A, B, C, w, t0 };
+    const frames: Keyframe[] = [];
+    let ms = 0, near = -1;
+    for (; ms < 4000; ms += 16) {
+      const p = where(t0 + ms);
+      frames.push({ transform: shift(p.y) });
+      const left = Math.abs(p.y - to);
+      if (near < 0 && left < 5 && Math.abs(p.v) < 60) near = ms;
+      if (left < 0.2 && Math.abs(p.v) < 3) break;
+    }
+    frames.push({ transform: shift(to) });
+    const old = gliding;
+    // 'both': Safari's clock can read a moment ahead of the frame it's about to draw. Until the move has
+    // started it must show the truck where it is, not where it's going.
+    gliding = run.animate(frames, { duration: ms + 16, easing: 'linear', fill: 'both' });
+    gliding.startTime = t0;
+    old?.cancel();
+    run.style.transform = shift(to);
+    const mine = gliding;
+    mine.onfinish = () => { if (gliding === mine) { mine.cancel(); gliding = null; update(); } };
+    clearTimeout(soon);
+    soon = window.setTimeout(update, Math.max(0, near));
+    if (!raf) raf = requestAnimationFrame(tick);
+  };
+  const there = () => { const p = where(now()); return Math.abs(p.y - g.to) < 6 && Math.abs(p.v) < 80; };
+  /** The stalled car never shows through the truck: it waits until the truck is clear of its spot. */
+  let under = false;
+  const uncover = () => {
+    if (job3 !== 'waiting') return;
+    const y = where(now()).y, c = parked().getBoundingClientRect();
+    const covered = y < c.bottom - 0.5 * m && y + 9.8 * m > c.top + 0.4 * m;
+    if (covered !== under) { under = covered; q('.stage-car').style.opacity = covered ? '0' : ''; }
+  };
+
   const measure = () => {
     const y = window.scrollY;
     // svh, not innerHeight: innerHeight jumps when a phone's address bar hides
@@ -50,13 +109,17 @@ export function startDrive(root: HTMLElement) {
     head = px('--head');
     const bar = px('--bar');
     root.classList.toggle('is-tall', q('.stage-in').offsetHeight > vh - head - bar);
-    m = truck.offsetWidth / 3.5;
+    m = parseFloat(getComputedStyle(truck).width) / 3.5;
+    // the same sums as --yride and --ylow in road.css, on whole pixels
+    yride = Math.round(head + Math.max(6, (vh - head - bar - 9.8 * m) / 2));
+    ylow = Math.round(head + 6.35 * m);
     const s = stage.getBoundingClientRect();
     pinStart = s.top + y - head;
     pinEnd = Math.max(s.bottom + y - head - pin.offsetHeight, pinStart + vh * 0.3);
     townsEnd = towns.getBoundingClientRect().bottom + y;
     lotMid = lot.getBoundingClientRect().top + y + 2.6 * m;
     if (job3 !== 'working') rest();
+    if (!first) glide(spot(at), 7); // the screen changed size
     update();
   };
 
@@ -70,10 +133,10 @@ export function startDrive(root: HTMLElement) {
     load().classList.toggle('is-on', job3 === 'loaded');
     parked().style.visibility = job3 === 'loaded' && at !== 'away' ? 'hidden' : 'visible';
     truck.classList.remove('is-working', 'is-open');
-    run.style.removeProperty('--off');
+    if (off) { off = 0; if (at === 'low') glide(ylow, 6); }
   };
   const play = (el: HTMLElement, from: Keyframe, to: Keyframe, duration: number, easing: string) => {
-    const a = el.animate([from, to], { duration, easing, fill: 'forwards' });
+    const a = el.animate([from, to], { duration, easing, fill: 'both' });
     a.playbackRate = rush;
     playing.push(a);
     return a.finished;
@@ -120,17 +183,21 @@ export function startDrive(root: HTMLElement) {
   };
 
   // ── Where the truck should be ──────────────────────────────────────────────
+  const spot = (a: At) => (a === 'home' ? yride : a === 'low' ? ylow + off : Math.round(window.innerHeight + 2.4 * m));
+  const PACE: Record<At, number> = { home: 6.4, low: 7, away: 5.6 };
   const go = (to: At, enter: 'below' | 'above' = 'below') => {
     if (at === to) return;
-    if (at === 'away' && enter === 'above') {
-      // it's off screen: come from behind you instead of from ahead
-      run.dataset.at = 'above';
-      run.classList.add('is-cut');
-      void run.offsetWidth;
-      run.classList.remove('is-cut');
+    if (at === 'away') {
+      const p = where(now()), out = p.y > window.innerHeight;
+      // Called back halfway out? If it hasn't passed the spot yet it just stops there.
+      // If it has, it finishes leaving first: no turning around in the middle of the screen.
+      if (to === 'low' && !out && p.y > ylow + off + 24) return;
+      // off screen: come from behind you instead of from ahead
+      if (enter === 'above' && out) place(-11.5 * m);
     }
     at = to;
     run.dataset.at = to;
+    glide(spot(to), PACE[to]);
   };
   const inSight = () => { const t = truck.getBoundingClientRect(); return t.top < window.innerHeight && t.bottom > 0; };
   /** Takes the car off, out of sight. */
@@ -153,11 +220,11 @@ export function startDrive(root: HTMLElement) {
       if (job3 === 'working' && s < pinStart - vh * 0.5) { job3 = 'loaded'; rest(); }
       // with a car on, it drives off first and comes back empty
       if (job3 === 'loaded') { go('away'); dropOff(); }
-      if (job3 !== 'loaded') go(s < Math.min(90, pinStart * 0.12) ? 'home' : 'away');
+      if (job3 !== 'loaded') go(s < Math.min(at === 'home' ? 170 : 70, pinStart * 0.22) ? 'home' : 'away'); // leaves late, comes back only at the very top
     } else if (s < pinEnd + 2) {
       if (job3 === 'loaded' && at === 'home') { /* scrolled back up with the car on: stay put */ }
       else go('low');
-      if (job3 === 'waiting' && s >= pinStart - 2) doJob();
+      if (job3 === 'waiting' && at === 'low' && there() && (s >= pinStart - 2 || off > 0)) doJob();
     } else if (s < townsEnd - vh * 1.02) {
       // jumped here (a link, a fast flick) without seeing the job: arrive with it done,
       // or if the truck is in plain sight, winch the car in from just off screen
@@ -172,7 +239,8 @@ export function startDrive(root: HTMLElement) {
     }
     const hurry = job3 !== 'working' || s < pinEnd + 60 ? 1 : s < townsEnd - vh * 1.02 ? 1.8 : 3.2;
     if (hurry !== rush) { rush = hurry; playing.forEach((a) => a.updatePlaybackRate(rush)); }
-    if (first) { run.classList.remove('is-cut'); first = false; }
+    first = false;
+    uncover();
 
     const mid = lotMid - s;
     if (mid < vh * 0.7) job.classList.add('is-gone');
@@ -187,6 +255,7 @@ export function startDrive(root: HTMLElement) {
   const tick = (now: number) => {
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
     last = now;
+    if (gliding) uncover();
     const s = window.scrollY;
     const step = (s - d) * (1 - Math.exp(-dt / 0.11));
     d += step;
@@ -201,7 +270,7 @@ export function startDrive(root: HTMLElement) {
     const x = weight * 0.11 * m * Math.sin(wave);
     const turn = -weight * Math.atan((0.11 / 6.5) * Math.cos(wave)) * (180 / Math.PI) * Math.max(-1, Math.min(1, v / 420));
     sway.style.transform = `translate3d(${x.toFixed(3)}px, ${lean.toFixed(3)}px, 0) rotate(${turn.toFixed(4)}deg)`;
-    if (Math.abs(s - d) > 0.05 || Math.abs(v) > 0.5 || Math.abs(leanV) > 0.05 || Math.abs(want - lean) > 0.05 || Math.abs(riding - weight) > 0.004) raf = requestAnimationFrame(tick);
+    if (Math.abs(s - d) > 0.05 || Math.abs(v) > 0.5 || Math.abs(leanV) > 0.05 || Math.abs(want - lean) > 0.05 || Math.abs(riding - weight) > 0.004 || gliding) raf = requestAnimationFrame(tick);
     else { raf = 0; last = 0; }
   };
   // Stopped just short of the pickup? The truck lines itself up with the car and gets on with it.
@@ -209,8 +278,9 @@ export function startDrive(root: HTMLElement) {
   const settle = () => {
     const short = pinStart - window.scrollY;
     if (job3 !== 'waiting' || at !== 'low' || short < 2 || short > vh * 0.3) return;
-    run.style.setProperty('--off', `${short.toFixed(1)}px`);
-    doJob();
+    off = Math.round(short);
+    glide(spot('low'), PACE.low);
+    update();
   };
   const onScroll = () => {
     update();
@@ -218,8 +288,6 @@ export function startDrive(root: HTMLElement) {
     clearTimeout(idle);
     idle = window.setTimeout(settle, 180);
   };
-
-  const onArrive = (e: TransitionEvent) => { if (e.target === run) update(); };
 
   // A new pick mid-page: put the new load where the old one was
   const mo = new MutationObserver(() => {
@@ -229,21 +297,31 @@ export function startDrive(root: HTMLElement) {
   });
   mo.observe(q('.run .t-loads'), { childList: true });
 
-  run.classList.add('is-cut');
-  root.classList.add('is-live');
   const ro = new ResizeObserver(measure);
-  ro.observe(root);
-  window.addEventListener('scroll', onScroll, { passive: true });
-  run.addEventListener('transitionend', onArrive);
-  measure();
+  const begin = () => {
+    // Take over from the parked truck exactly where it is, so nobody sees the change
+    const still = q('.hero-truck').getBoundingClientRect().top;
+    root.classList.add('is-live');
+    place(Math.max(-11.5 * (truck.offsetWidth / 3.5), still));
+    measure();
+    if (at === 'home') glide(yride, PACE.home);
+    ro.observe(root);
+    window.addEventListener('scroll', onScroll, { passive: true });
+  };
+  // ...and only once its pictures are ready to draw, or it would blink (Safari decodes late)
+  let over = false;
+  const pictures = [...run.querySelectorAll('img')].map((i) => { i.loading = 'eager'; return i.decode().catch(() => {}); });
+  Promise.race([Promise.all(pictures), new Promise((ok) => { setTimeout(ok, 2500); })]).then(() => { if (!over) begin(); });
   return () => {
+    over = true;
     stop();
+    gliding?.cancel();
+    clearTimeout(soon);
     root.classList.remove('is-live');
     ro.disconnect();
     mo.disconnect();
     cancelAnimationFrame(raf);
     clearTimeout(idle);
     window.removeEventListener('scroll', onScroll);
-    run.removeEventListener('transitionend', onArrive);
   };
 }
