@@ -103,5 +103,5 @@ export const Turnoffs = ({ items }: { items: { to: string; name: string; note?: 
   </ul>
 );
 
-/** Pages that are all reading (news, privacy): a sheet of paper beside the truck, full width on a phone. */
+/** Pages that are all reading (privacy): a sheet of paper beside the truck, full width on a phone. */
 export const Paper = ({ children }: { children: React.ReactNode }) => <div className="paper"><div className="paper-in">{children}</div></div>;

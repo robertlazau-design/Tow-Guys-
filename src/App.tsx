@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Facebook, Instagram, Menu, Phone } from 'lucide-react';
-import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import Home from './pages/Home';
-import BlogIndex from './pages/BlogIndex';
 import Privacy from './pages/Privacy';
 import ServiceArea from './pages/ServiceArea';
 import ServicePage from './pages/ServicePage';
@@ -29,7 +28,6 @@ const Header = ({ isMenuOpen, openMenu }: { isMenuOpen: boolean; openMenu: () =>
         <Link to="/towing/gresham" className={link(pathname.startsWith('/towing/'))}>Service areas</Link>
         {/* Plain link so the browser scrolls to the section, from any page */}
         <a href="/#recovery" className={link(false)}>Car got towed?</a>
-        <NavLink to="/blog" className={({ isActive }) => link(isActive)}>News and tips</NavLink>
       </nav>
       <a href={TEL} className="btn btn-call btn-small hidden md:inline-flex max-lg:ml-auto max-lg:mr-3"><Phone className="w-4 h-4" /> (971) 222-7994</a>
       <button type="button" onClick={openMenu} className="btn btn-line btn-small lg:hidden" aria-label="Open menu" aria-expanded={isMenuOpen}>
@@ -97,7 +95,6 @@ export default function App() {
       <div className="flex-1 flex flex-col">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/blog" element={<BlogIndex />} />
           <Route path="/towing/:city" element={<ServiceArea />} />
           <Route path="/services/:service" element={<ServicePage />} />
           <Route path="/privacy" element={<Privacy />} />

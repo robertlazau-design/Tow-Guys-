@@ -1,4 +1,4 @@
-/* Service, town, blog and privacy pages. The road itself, the truck and the overpasses are in road.css. */
+/* Service, town and privacy pages. The road itself, the truck and the overpasses are in road.css. */
 
 /* ── Truck 22 rides beside the whole page ─────────────────────────────────── */
 .ride-page > .ride { top: calc(var(--yride) - var(--head)); }
@@ -194,28 +194,18 @@
 .top-of-reading { min-height: calc(11.4 * var(--m)); }
 .top-of-reading .lane { padding-block: calc(1.4 * var(--m)) calc(1.4 * var(--m)); }
 .top-of-reading h1 { --max: 17svh; --lead: 14px; }
-.blog-top :is(h1, p).paint { font-size: clamp(3rem, 17vw, 5rem); line-height: 1.06; }
-.top-of-reading p:not(.paint) { margin-top: 18px; font-size: 1.125rem; line-height: 1.42; font-weight: 500; max-width: 32em; }
-/* a post arrives from the server with its own title: never flash the list's heading above it */
-body:has(#soro-ssr) .blog-top { display: none; }
+.top-of-reading p { margin-top: 18px; font-size: 1.125rem; line-height: 1.42; font-weight: 500; max-width: 32em; }
 .paper { position: relative; z-index: 3; background: var(--bg); color: var(--fg); --ring: #14224a; min-height: 70svh; }
 .paper-in { padding: clamp(40px, 5vw, 84px) max(16px, 3vw) clamp(60px, 7vw, 120px); }
 .terms { display: grid; gap: 40px; max-width: 46em; }
 .terms h2 { font-weight: 800; font-size: 1.5rem; line-height: 1.2; margin-bottom: 10px; }
 .terms p { font-size: 1.125rem; line-height: 1.6; }
 .terms a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
-@media (min-width: 700px) { .blog-top :is(h1, p).paint { font-size: min(12vw, 21svh); } .top-of-reading p:not(.paint) { font-size: 1.375rem; } }
+@media (min-width: 700px) { .top-of-reading p { font-size: 1.375rem; } }
 @media (min-width: 1100px) {
   .paper { margin-left: calc(var(--lane) + 2.5 * var(--m)); }
   .paper-in { padding-left: calc(var(--cl) + var(--gut) - var(--lane) - 2.5 * var(--m)); }
 }
-
-/* Soro draws the list of posts itself. Same type, square corners and rules as the rest of the site. */
-#soro-blog, #soro-blog * { font-family: inherit !important; border-radius: 0 !important; }
-#soro-blog [role="feed"] > a { border: 0 !important; border-top: 3px solid #14224a !important; padding: 20px 0 28px !important; background: none !important; box-shadow: none !important; }
-#soro-blog [role="feed"] > a h2 { font-weight: 800 !important; font-size: 1.375rem !important; line-height: 1.2 !important; color: #14224a; }
-#soro-blog [role="feed"] > a p { font-size: 1.0625rem !important; line-height: 1.45 !important; }
-#soro-blog time { color: #4a4e57 !important; font-size: 1rem !important; font-weight: 600; }
 
 /* ── Every town's own ground ──────────────────────────────────────────────── */
 .place { position: relative; --half: 2.05; --side: calc(var(--lane) + var(--half) * var(--m)); --bank: calc(2.2 * var(--m)); overflow-x: clip; }

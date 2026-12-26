@@ -2,9 +2,6 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "trailingSlash": false,
-  "functions": {
-    "api/blog-post.ts": { "includeFiles": "dist/blog.html" }
-  },
   "headers": [
     {
       "source": "/assets/(.*)",
@@ -32,15 +29,18 @@
       "destination": "https://www.towguysgresham.com/:path*",
       "permanent": true
     },
-    {
-      "source": "/blog/what-to-do-after-a-minor-car-accident-in-gresham",
-      "destination": "/blog",
-      "permanent": true
-    }
+    { "source": "/blog/what-to-do-after-a-minor-car-accident-in-gresham", "destination": "/services/accident-recovery", "permanent": true },
+    { "source": "/blog", "has": [{ "type": "query", "key": "post", "value": ".*(junk|scrap|cash-for).*" }], "destination": "/services/junk-car-removal", "permanent": true },
+    { "source": "/blog", "has": [{ "type": "query", "key": "post", "value": ".*(impound|parking|unauthorized|abandoned).*" }], "destination": "/services/private-property-impound", "permanent": true },
+    { "source": "/blog", "has": [{ "type": "query", "key": "post", "value": ".*(tire|battery|jump-start|lockout|locked|fuel|gas|overheat|ditch|winch|roadside|pullover|stranded).*" }], "destination": "/services/roadside-assistance", "permanent": true },
+    { "source": "/blog", "has": [{ "type": "query", "key": "post", "value": ".*(accident|collision|crash|insurance|recovery).*" }], "destination": "/services/accident-recovery", "permanent": true },
+    { "source": "/blog", "has": [{ "type": "query", "key": "post", "value": ".*(flatbed|transport|trailer|trucks|truck-towing|pickup|motorcycle|electric|classic|equipment).*" }], "destination": "/services/flatbed-towing", "permanent": true },
+    { "source": "/blog", "has": [{ "type": "query", "key": "post" }], "destination": "/services/emergency-towing", "permanent": true },
+    { "source": "/blog", "destination": "/", "permanent": true },
+    { "source": "/blog/:path*", "destination": "/", "permanent": true }
   ],
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
-    { "source": "/blog", "destination": "/api/blog-post" },
     { "source": "/privacy", "destination": "/privacy.html" },
     { "source": "/services/:slug", "destination": "/services/:slug.html" },
     { "source": "/towing/:city", "destination": "/towing/:city.html" }

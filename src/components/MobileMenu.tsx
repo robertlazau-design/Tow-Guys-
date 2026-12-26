@@ -53,9 +53,6 @@ export default function MobileMenu({ isOpen, onClose }: { isOpen: boolean; onClo
             <a href="/#recovery" onClick={onClose} className={rowClass}>
               Car Got Towed? <ChevronRight className="w-5 h-5 text-white/60" />
             </a>
-            <Link to="/blog" onClick={onClose} className={rowClass}>
-              News & Tips <ChevronRight className="w-5 h-5 text-white/60" />
-            </Link>
 
             <p className="text-base font-bold text-white/70 mt-8 mb-1">Services</p>
             {SERVICES.map((s) => (

@@ -11,35 +11,13 @@ import Truck, { COS, LoadPicture, LOADS, NOSE_AT, SIN, SLIDE, type LoadKey } fro
 import { startDrive } from '../road/drive';
 import Fit from '../road/Fit';
 import { TurnArrow } from '../road/Ride';
+import Opening from '../road/Opening';
 import Verge from '../road/Verge';
 import Scene from '../road/Scene';
 
 const TEL = 'tel:9712227994';
 const MAPS = 'https://maps.google.com/?q=28901+SE+Dodge+Park+Blvd,+Gresham,+OR+97080';
 const GOOGLE_REVIEWS = 'https://www.google.com/search?q=Tow+Guys+24HR+Roadside+Gresham';
-
-const Hero = () => (
-  <section className="hero line">
-    <Verge trees={[['l', 52, 1], ['r', -6, 2], ['l', -14, 2]]} />
-    <Truck eager className="hero-truck" />
-    <div className="hero-in">
-      <div className="hero-top">
-        <h1>Tow Guys: 24/7 towing, roadside assistance and cash for junk cars in Gresham, OR</h1>
-        <p className="hero-proof">
-          <a href={GOOGLE_REVIEWS} target="_blank" rel="noreferrer">4.9 on Google, 69 reviews</a>
-          <span>Licensed and insured</span>
-        </p>
-        <a href={TEL} data-spot="hero" className="btn btn-call btn-big hero-call">
-          <Phone className="w-7 h-7" />
-          <span><b>Call now</b><small>A real person answers, day or night</small></span>
-        </a>
-      </div>
-      <a href={TEL} data-spot="big-number" className="hero-number paint">
-        <Fit lines={['971', '222', '7994']} /><em className="sr-only">, call Tow Guys</em>
-      </a>
-    </div>
-  </section>
-);
 
 /** Where a load waits on the road: its nose just behind the tail of the slid-back deck. */
 const waiting = (k: LoadKey) => (9.15 + SLIDE) * SIN + 0.1 * COS + 0.3 - NOSE_AT[k];
@@ -247,7 +225,7 @@ export default function Home() {
         <meta property="og:url" content="https://www.towguysgresham.com/" />
         <link rel="canonical" href="https://www.towguysgresham.com/" />
       </Helmet>
-      <Hero />
+      <Opening />
       {/* Truck 22 waits by the stalled car, then rides along to the last town. */}
       <div className="route line">
         <Verge trees={[['r', 1, 1], ['l', 8, 2], ['r', 13, 2], ['l', 19, 1], ['r', 27, 1], ['l', 33, 2], ['r', 40, 2], ['l', 44, 1], ['r', 62, 1], ['l', 68, 2], ['r', 76, 2], ['l', 81, 1], ['l', 88, 2], ['r', 90, 1]]} />

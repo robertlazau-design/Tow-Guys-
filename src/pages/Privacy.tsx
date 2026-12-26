@@ -52,7 +52,7 @@ const SECTIONS: { heading: string; body: React.ReactNode }[] = [
     heading: 'Other services',
     body: (
       <>
-        Our News &amp; Tips articles are delivered by Soro. The Uber, Lyft, Google Maps, Facebook, and Instagram links take you to those
+        The Uber, Lyft, Google Maps, Facebook, and Instagram links take you to those
         services, whose own privacy policies apply once you're there.
       </>
     ),

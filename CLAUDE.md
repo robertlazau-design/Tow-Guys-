@@ -14,8 +14,8 @@ The website for Tow Guys 24HR Roadside, a 24/7 towing company in Gresham, Oregon
 
 - Vite, React 19 and Tailwind CSS 4, hosted on Vercel (project `tow-guys`).
 - Pages are prerendered to static HTML by `scripts/prerender.mjs`. `npm run build` builds and prerenders. `npm run lint` type-checks.
-- Blog posts come from Soro and are served as real HTML by `api/blog-post.ts` (`/blog` and `/blog?post=<slug>`). It looks for the exact heading `<h1 class="…">News &amp; Tips</h1>` in the built page, so keep that heading plain. The sitemap is `api/sitemap.ts`.
-- **IndexNow:** `.github/workflows/indexnow.yml` runs `scripts/indexnow.py`. After a merge to main that changes the site, it waits for Vercel's deploy of that commit, checks the key file is live and sends the site's pages from the live sitemap to IndexNow (Bing and the others that use it), leaving out blog posts. Every day at 14:23 UTC it sends blog posts dated yesterday or today, since Soro publishes them without a code change. Run it by hand from the Actions tab (tick "all" to send every page). The key is `public/3e63cf9b6ead0a02b8cf43e3b229f5d1.txt` and is public by design: it only proves the site owns the submissions. GitHub pauses scheduled runs after 60 days without repo activity; turn it back on from the Actions tab. Google doesn't use IndexNow; it reads the sitemap.
+- **No articles.** The new site has no blog (Robert, Dec 25, 2026): Soro's automated posts are gone, and `vercel.json` sends every old `/blog` address to the service page it was about. Don't bring back automated articles. The sitemap is `api/sitemap.ts`.
+- **IndexNow:** `.github/workflows/indexnow.yml` runs `scripts/indexnow.py`. After a merge to main that changes the site, it waits for Vercel's deploy of that commit, checks the key file is live and sends the pages in the live sitemap to IndexNow (Bing and the others that use it). Run it by hand from the Actions tab. The key is `public/3e63cf9b6ead0a02b8cf43e3b229f5d1.txt` and is public by design: it only proves the site owns the submissions. Google doesn't use IndexNow; it reads the sitemap.
 
 | File | What's in it |
 | --- | --- |
@@ -25,13 +25,13 @@ The website for Tow Guys 24HR Roadside, a 24/7 towing company in Gresham, Oregon
 | `src/pages/ServiceArea.tsx` | The town pages (`/towing/<town>`) |
 | `src/data/services.ts`, `src/data/serviceAreas.ts` | Content and SEO text for those pages |
 | `src/road/` | The road, Truck 22 and what scrolling does (see below) |
-| `src/index.css` | Color tokens, buttons, header, footer, blog styles |
+| `src/index.css` | Color tokens, buttons, header, footer |
 
 ## Design: "On the way" (Dec 2026)
 
 Every page is one road seen from above. The visitor is in the right lane, Truck 22 is in the other one, coming toward them.
 
-**Home.** The phone number is painted on the pavement. The truck backs up to a stalled car, slides its deck out, winches the car on, then rides along past a real scene for each service, over a rail crossing, under an overpass and past the towns. Then the white wrecker clears a reserved parking spot, the reviews are a crosswalk, and the page ends at the yard.
+**Home.** The first screen is being chosen (Dec 26, 2026): the owner didn't like the phone number painted in three big stacked rows. `src/road/Opening.tsx` holds three openings (a highway sign over the road, words first with the number on the button, two painted rows) and three letterings for the number, with a switcher that is for previews only. Once he picks, keep one of each and delete the rest; the file says what to remove. Then the truck backs up to a stalled car, slides its deck out, winches the car on, then rides along past a real scene for each service, over a rail crossing, under an overpass and past the towns. Then the white wrecker clears a reserved parking spot, the reviews are a crosswalk, and the page ends at the yard.
 
 **Service pages.** The truck rides beside the whole page. Each one shows its own job:
 
@@ -46,7 +46,7 @@ Every page is one road seen from above. The visitor is in the right lane, Truck 
 
 **Town pages.** The town's name is painted in the lane, then the road crosses that town's own ground (`Place.tsx`): the yard at Gresham, the river at Troutdale, a parking lot at Wood Village, the lake and a rowboat at Fairview, nursery rows at Boring, snow at Sandy, the stone wall at Corbett, a steel bridge at Portland, the freeway at Clackamas.
 
-**News, posts and privacy.** The truck beside a sheet of paper. On a phone the paper is full width.
+**Privacy.** The truck beside a sheet of paper. On a phone the paper is full width.
 
 - **Everything is sized in metres.** `--m` in `src/road/road.css` is how many pixels one metre gets. Trucks, lanes, stalls and spacing all use it. `--cl` is where the double line runs; `--lane` is the middle of the truck's lane.
 - **Short words go on the road, long ones on an overpass.** A phone's lane fits about 24 letters of body text, so anything longer than a few lines goes in `<Overpass>` (navy, or `pale`). The truck drives under it.
@@ -69,6 +69,7 @@ Every page is one road seen from above. The visitor is in the right lane, Truck 
 | `Place.tsx` | Each town's own ground |
 | `Scene.tsx` | What's waiting at the side of the road for each service |
 | `Verge.tsx` | Firs, only at 1100px and wider |
+| `Opening.tsx` | Home's first screen, and the preview switcher |
 | `Fit.tsx`, `letters.ts` | Painted lines that fill their lane |
 | `Roads.tsx` | Keeps names like I-84 in one piece at a line break |
 | `road.css`, `pages.css` | Styles. Both are imported at the top of `index.css`, right after Tailwind |
@@ -102,7 +103,7 @@ Every page is one road seen from above. The visitor is in the right lane, Truck 
 ## Lead events and Speed Insights
 
 - `src/leadEvents.ts` counts leads as Vercel Web Analytics custom events (Pro plan): `Call Click`, `Text Click`, `Email Click` and `Directions Click`, from one click listener started in `src/main.tsx`. `SendLocation.tsx` sends `Send Location Click` and `JunkQuote.tsx` sends `Junk Car Quote Click`, both with a `spot` since Dec 2026.
-- Each event has two properties at most (Pro's limit): `page` and `spot`. `spot` comes from the nearest `data-spot` attribute (`big-number`, `hero`, `bottom`, `mobile-bar`, `menu`), else `header`, `footer`, the section id, or `page`. The number painted on the road is `big-number`; the picker's button is `pickup`. Give a new call button a `data-spot` if you want it counted on its own.
+- Each event has two properties at most (Pro's limit): `page` and `spot`. `spot` comes from the nearest `data-spot` attribute (`big-number`, `hero`, `bottom`, `mobile-bar`, `menu`), else `header`, `footer`, the section id, or `page`. The big number on the first screen is `big-number`; the picker's button is `pickup`. Give a new call button a `data-spot` if you want it counted on its own.
 - Never put names, phone numbers, plates or message text in an event.
 - Speed Insights (`<SpeedInsights />` in `src/main.tsx`) records real visitors' load speed. It has to be switched on for the project in Vercel too.
 

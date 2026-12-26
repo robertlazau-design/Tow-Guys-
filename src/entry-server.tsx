@@ -9,7 +9,6 @@ import SERVICES from './data/services';
 /** Every path that gets a prerendered HTML file (see scripts/prerender.mjs). */
 export const ROUTES = [
   '/',
-  '/blog',
   '/privacy',
   ...SERVICES.map((s) => `/services/${s.slug}`),
   ...SERVICE_AREAS.map((c) => `/towing/${c.slug}`),
