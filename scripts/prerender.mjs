@@ -3,7 +3,7 @@
 // Runs after `vite build` (client → dist/) and the SSR build (→ dist-server/).
 //
 //   /                  → dist/index.html
-//   /blog              → dist/blog.html          (served at /blog via cleanUrls)
+//   /privacy           → dist/privacy.html
 //   /towing/gresham    → dist/towing/gresham.html
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';

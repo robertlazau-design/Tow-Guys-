@@ -4,47 +4,38 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0f1a3a" />
     <title>Page Not Found | Tow Guys Gresham</title>
+    <link rel="icon" href="/favicon.svg" />
     <style>
-      body {
-        margin: 0;
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #ffffff;
-        color: #0a0a0a;
-        font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
-        text-align: center;
-        padding: 24px;
-        box-sizing: border-box;
-      }
-      img { height: 56px; width: auto; margin-bottom: 32px; }
-      h1 { font-size: 28px; text-transform: uppercase; letter-spacing: -0.02em; margin: 0 0 12px; }
-      p { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 14px; opacity: 0.7; margin: 0 0 32px; }
-      .actions { display: flex; flex-direction: column; gap: 12px; max-width: 320px; margin: 0 auto; }
-      a.btn {
-        display: block;
-        padding: 18px 24px;
-        border-radius: 16px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        text-decoration: none;
-      }
-      .call { background: #ff5500; color: #ffffff; }
-      .home { border: 1px solid rgba(10, 10, 10, 0.15); color: #0a0a0a; }
+      /* Stands alone: the site's own styles aren't loaded here. --m is one metre, as in src/road/road.css. */
+      @font-face { font-family: "Tow Guys"; font-weight: 900; src: url("/fonts/towguys.woff2") format("woff2"); }
+      @font-face { font-family: "Schibsted Grotesk"; font-weight: 400 900; src: url("/fonts/schibsted-grotesk.woff2") format("woff2"); }
+      :root { --m: min(11.8vw, 7.2svh); --cl: 41vw; --lane: 20.5vw; }
+      * { box-sizing: border-box; margin: 0; }
+      body { min-height: 100svh; grid-template-columns: 100%; display: grid; grid-template-rows: auto 1fr; color: #14224a; background: #cbccc7 url("/road/road.webp") 0 0 / 420px; font: 500 1.125rem/1.42 "Schibsted Grotesk", system-ui, sans-serif; overflow-x: hidden; }
+      header { background: #0f1a3a; padding: 12px max(16px, 3vw); }
+      header img { display: block; height: 40px; width: auto; }
+      main { position: relative; display: grid; align-content: center; justify-items: start; gap: 16px; padding: 32px max(14px, 9vw) 48px calc(var(--cl) + 18px); }
+      main::before { content: ""; position: absolute; inset: 0 auto 0 calc(var(--cl) - var(--m) * 0.15); width: calc(var(--m) * 0.3); border: solid #fbfbf8; border-width: 0 calc(var(--m) * 0.1); }
+      .truck { position: absolute; top: 50%; left: calc(var(--lane) - 1.75 * var(--m)); width: calc(3.5 * var(--m)); height: calc(9.8 * var(--m)); translate: 0 -50%; }
+      .truck img { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .truck .shadow { left: calc(-0.85 * var(--m)); width: calc(6.8 * var(--m)); height: calc(11.2 * var(--m)); opacity: 0.72; }
+      h1 { font: 900 min(12.4vw, 22svh)/1.1 "Tow Guys", "Arial Narrow", sans-serif; text-transform: uppercase; }
+      a { display: grid; place-items: center; width: 100%; max-width: 20em; min-height: 58px; padding: 8px 14px; font-weight: 800; text-align: center; text-decoration: none; color: inherit; border: 3px solid #14224a; }
+      a.call { grid-auto-flow: row; background: #ff5a1f; border-color: #ff5a1f; color: #14110f; }
+      a:focus-visible { outline: 3px solid #14224a; outline-offset: 3px; }
+      @media (min-width: 700px) { :root { --m: min(6.2vw, 7svh); --cl: 34vw; --lane: 18.5vw; } main { padding-left: calc(var(--cl) + 40px); } body { font-size: 1.375rem; } }
     </style>
   </head>
   <body>
+    <header><a href="/" style="display:block;width:auto;max-width:none;min-height:0;padding:0;border:0;justify-items:start"><img src="/logo-on-dark.webp" alt="Tow Guys 24 hr Roadside" width="560" height="123" /></a></header>
     <main>
-      <img src="/logo.png" alt="Tow Guys" />
-      <h1>Page not found</h1>
+      <div class="truck" aria-hidden="true"><img class="shadow" src="/road/shadow.webp" alt="" /><img src="/road/chassis-525.webp" alt="" /><img src="/road/deck-525.webp" alt="" /><img src="/road/cab-525.webp" alt="" /></div>
+      <h1>Wrong turn</h1>
       <p>That page doesn't exist. If you need a tow, we're dispatching 24/7.</p>
-      <div class="actions">
-        <a class="btn call" href="tel:9712227994">Call (971) 222-7994</a>
-        <a class="btn home" href="/">Go to homepage</a>
-      </div>
+      <a class="call" href="tel:9712227994">Call <span style="white-space:nowrap">(971) 222-7994</span></a>
+      <a href="/">Back to the home page</a>
     </main>
   </body>
 </html>

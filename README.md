@@ -13,7 +13,7 @@ npm run dev
 ## How it's built
 
 `npm run build` builds the app, then `scripts/prerender.mjs` writes a finished
-HTML file for every route listed in `src/entry-server.tsx` (home, blog, privacy,
+HTML file for every route listed in `src/entry-server.tsx` (home, privacy,
 every service and city page). Vercel serves those files directly
 via the rewrites in `vercel.json`, so crawlers and link previews see real content; React then takes over in the
 browser. Anything without a file gets `public/404.html`.
@@ -23,9 +23,8 @@ browser. Anything without a file gets `public/404.html`.
 - `src/App.tsx` — header, homepage, footer
 - `src/pages/ServicePage.tsx` + `src/data/services.ts` — the `/services/<slug>` pages
 - `src/pages/ServiceArea.tsx` + `src/data/serviceAreas.ts` — the `/towing/<city>` pages
-- `src/pages/BlogIndex.tsx` — `/blog`, rendered by the Soro embed (posts at `/blog?post=<slug>`)
 - `src/pages/Privacy.tsx` — `/privacy`
-- `api/sitemap.ts` — serves `/sitemap.xml` (all pages plus every Soro post)
+- `api/sitemap.ts` — serves `/sitemap.xml` (all pages)
 
 Adding a service or city is just a new entry in its data file — the page,
 prerendered HTML and sitemap entry follow automatically.
