@@ -153,8 +153,9 @@ def coll(name):
 
 def show(vis,cast=()):
     """vis: collections the camera sees. cast: still there for light and shadow. Everything else is off."""
-    for c in bpy.context.scene.collection.children:
-        for o in c.all_objects:
+    bpy.context.view_layer.update()
+    for c in list(bpy.context.scene.collection.children):
+        for o in [bpy.data.objects[n] for n in [x.name for x in c.objects]]:
             on=c.name in vis or c.name in cast
             o.hide_render=not on; o.visible_camera=c.name in vis
 

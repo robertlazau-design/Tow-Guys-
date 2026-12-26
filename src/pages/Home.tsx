@@ -10,6 +10,7 @@ import SERVICE_AREAS from '../data/serviceAreas';
 import Truck, { COS, LoadPicture, LOADS, NOSE_AT, SIN, SLIDE, type LoadKey } from '../road/Truck';
 import { startDrive } from '../road/drive';
 import Fit from '../road/Fit';
+import { TurnArrow } from '../road/Ride';
 import Verge from '../road/Verge';
 import Scene from '../road/Scene';
 
@@ -108,11 +109,6 @@ const Overpass = () => (
       <Picture src="/gallery/gallery1.jpg" alt="City of Gresham police SUV on a Tow Guys flatbed" sizes="(min-width: 900px) 62vw, 100vw" className="over-photo" width={1600} height={1200} />
     </div>
   </section>
-);
-
-/** The arrow painted in a turn lane. */
-const TurnArrow = () => (
-  <svg className="turn" viewBox="0 0 60 130" aria-hidden="true"><path d="M8 130V62C8 40 20 30 34 30V8l24 34-24 34V52c-6 0-10 4-10 12v66z" fill="currentColor" /></svg>
 );
 
 const Towns = () => (

@@ -5,8 +5,11 @@ import { ArrowRight, MapPin, Phone, Plus } from 'lucide-react';
 import SERVICE_AREAS, { type CityData } from '../data/serviceAreas';
 import Picture from '../components/Picture';
 import { MagneticLink } from '../effects';
-import RoadTop from '../road/RoadTop';
 import Fit from '../road/Fit';
+import Place from '../road/Place';
+import Roads from '../road/Roads';
+import Ride, { Lane, Overpass, paintLines, Turnoffs } from '../road/Ride';
+import Scene from '../road/Scene';
 
 /* ─── Constants ──────────────────────────────────────────────────────────── */
 
@@ -124,8 +127,10 @@ export default function ServiceArea() {
     { title: 'Accident Recovery', desc: `Professional accident towing and secure storage. We coordinate with law enforcement in ${city.name}.`, to: '/services/accident-recovery' },
   ];
 
+  const [cover, ...more] = city.galleryImages;
+
   return (
-    <main className="asphalt">
+    <Ride load="car">
       <Helmet>
         <title>{city.metaTitle}</title>
         <meta name="description" content={city.metaDescription} />
@@ -140,13 +145,12 @@ export default function ServiceArea() {
         <script type="application/ld+json">{JSON.stringify(buildBreadcrumbJsonLd(city))}</script>
       </Helmet>
 
-      <RoadTop load="car">
+      <Lane className="ptop ptop-town" trees={[['l', 48, 1], ['r', 4, 2], ['l', -14, 2], ['r', 58, 1]]}>
         <nav aria-label="Breadcrumb" className="crumb"><Link to="/">Home</Link> <span aria-hidden="true">/</span> <span>{city.name}</span></nav>
         {/* The town's own name, painted in the lane. The H1 below says it in full. */}
         <p className="paint town" aria-hidden="true"><Fit lines={city.name.split(' ')} /></p>
         <h1 className="town-h1">24/7 Emergency Towing &amp; Roadside Assistance in {city.name}, OR</h1>
         <p className="ptop-lead">{city.tagline}</p>
-        <p className="ptop-where">Open 24/7 in {city.name}, OR. {city.highway} corridor, {city.exitRef}.</p>
         <div className="ptop-go">
           <MagneticLink href={PHONE_HREF} data-spot="hero" id={`cta-call-${city.slug}`} className="btn btn-call btn-big">
             <Phone className="w-7 h-7" /> <span><b>Call now</b><small>{PHONE}</small></span>
@@ -155,45 +159,49 @@ export default function ServiceArea() {
             <MapPin className="w-5 h-5" /> Directions to the yard
           </a>
         </div>
-      </RoadTop>
+      </Lane>
 
-      <section className="slab" aria-label={`Services in ${city.name}`}>
-        <ul className="jobs">
+      <Place slug={city.slug} title={`${city.highway} Coverage Area`} where={`Open 24/7 in ${city.name}, OR. ${city.highway} corridor, ${city.exitRef}.`} names={city.landmarks} />
+
+      <Lane className="services" aria-label={`Services in ${city.name}`} trees={[['r', 8, 1], ['l', 26, 2], ['r', 52, 2], ['l', 74, 1]]}>
+        <ul>
           {services.map((s) => (
-            <li key={s.to}><Link to={s.to}><h2 className="paint">{s.title}</h2><p>{s.desc}</p></Link></li>
+            <li key={s.to}>
+              <Link to={s.to}>
+                <h2 className="paint"><Fit lines={s.title.split(' ')} /></h2>
+                <Scene slug={s.to.replace('/services/', '')} />
+                <p>{s.desc} <ArrowRight className="inline w-5 h-5" aria-hidden="true" /></p>
+              </Link>
+            </li>
           ))}
         </ul>
-      </section>
+      </Lane>
 
-      {city.galleryImages.length > 0 && (
-        <section className="shots" aria-label="Photos">
-          {city.galleryImages.map((img) => (
-            <Picture key={img.src} src={img.src} alt={img.alt} sizes="(min-width: 768px) 33vw, 100vw" width={1600} height={1200} />
-          ))}
-        </section>
-      )}
-
-      <section className="talk">
-        <h2 className="paint talk-title">Trusted Towing in {city.name}</h2>
+      <Overpass photo={cover} title={<h2 className="paint"><Fit lines={['Trusted', 'Towing in', ...city.name.split(' ')]} /></h2>}>
         {city.seoContent.map((block) => (
-          <div key={block.headline}>
+          <article key={block.headline}>
             <h3>{block.headline}</h3>
             <p>{block.body}</p>
-          </div>
+          </article>
         ))}
-        <div>
-          <h3>{city.highway} Coverage Area</h3>
-          <p>
-            Tow Guys provides towing and roadside assistance along the <strong>{city.highway}</strong> corridor
-            near <strong>{city.exitRef}</strong>. Our Gresham-based trucks serve {city.name} and the surrounding communities
+        {more.map((img) => (
+          <Picture key={img.src} src={img.src} alt={img.alt} sizes="(min-width: 900px) 46vw, 100vw" className="over-loose" width={1600} height={1200} />
+        ))}
+      </Overpass>
+
+      {nearbyData.length > 0 && (
+        <Lane className="ahead" trees={[['l', 14, 2], ['r', 40, 1], ['l', 70, 1]]}>
+          <h2 className="sign">Nearby Service Areas</h2>
+          <p className="ahead-lead">
+            Tow Guys provides towing and roadside assistance along the <strong><Roads text={city.highway} /></strong> corridor
+            near <strong><Roads text={city.exitRef} /></strong>. Our Gresham-based trucks serve {city.name} and the surrounding communities
             of {nearbyData.map((c) => c.name).join(', ')}.
           </p>
-          <ul className="marks">{city.landmarks.map((l) => <li key={l}>{l}</li>)}</ul>
-        </div>
-      </section>
+          <Turnoffs items={nearbyData.map((n) => ({ to: `/towing/${n.slug}`, name: n.name, note: n.highway, more: n.tagline }))} />
+        </Lane>
+      )}
 
-      <section className="slab">
-        <h2 className="paint slab-title">Towing FAQs: {city.name}, OR</h2>
+      <Overpass pale title={<h2 className="paint"><Fit lines={['Towing FAQs:', `${city.name}, OR`]} /></h2>}>
         <div className="faq">
           {city.faqs.map((faq) => (
             <details key={faq.question}>
@@ -207,23 +215,10 @@ export default function ServiceArea() {
           <li><h3>Licensed &amp; Insured</h3><p>Fully licensed Oregon towing operator with comprehensive insurance coverage.</p></li>
           <li><h3>4.9★ Google Rating</h3><p>50+ verified reviews from real customers across the service area.</p></li>
         </ul>
-      </section>
+      </Overpass>
 
-      {nearbyData.length > 0 && (
-        <section className="more more-one">
-          <div>
-            <h2>Nearby Service Areas</h2>
-            <ul className="near">
-              {nearbyData.map((n) => (
-                <li key={n.slug}><Link to={`/towing/${n.slug}`}><h3 className="paint">{n.name}</h3><p>{n.tagline}</p><span>{n.highway} <ArrowRight className="inline w-5 h-5" aria-hidden="true" /></span></Link></li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
-
-      <section className="last">
-        <h2>Need a Tow in {city.name}?</h2>
+      <Lane className="finish" trees={[['l', 40, 1], ['r', 20, 1]]}>
+        <h2 className="paint"><Fit lines={['Need a tow', ...paintLines(`in ${city.name}?`, 5.4)]} /></h2>
         <a href={PHONE_HREF} data-spot="bottom" id={`cta-bottom-call-${city.slug}`} className="btn btn-call btn-big">
           <Phone className="w-7 h-7" /> <span><b>Call now</b><small>{PHONE}</small></span>
         </a>
@@ -232,7 +227,7 @@ export default function ServiceArea() {
         <nav aria-label="All service areas" className="last-areas">
           {SERVICE_AREAS.map((c) => <Link key={c.slug} to={`/towing/${c.slug}`} aria-current={c.slug === city.slug ? 'page' : undefined}>{c.name}</Link>)}
         </nav>
-      </section>
-    </main>
+      </Lane>
+    </Ride>
   );
 }

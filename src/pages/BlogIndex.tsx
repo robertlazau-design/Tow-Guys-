@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useSearchParams } from 'react-router-dom';
+import Ride, { Lane, Paper } from '../road/Ride';
 
 const SORO_SCRIPT_SRC = 'https://app.trysoro.com/api/embed/bd046227-ac0a-4481-8b04-218d7f8e46d5';
 const SORO_SCRIPT_ID  = 'soro-embed-script';
@@ -55,7 +56,7 @@ export default function BlogIndex() {
   useEffect(() => () => document.getElementById(SORO_SCRIPT_ID)?.remove(), []);
 
   return (
-    <main className="min-h-screen bg-[var(--bg)] text-[var(--fg)]">
+    <Ride load="car">
       {/* A post brings its own title, description and canonical (from the server, or from Soro). */}
       {!post && (
         <Helmet>
@@ -72,22 +73,21 @@ export default function BlogIndex() {
         </Helmet>
       )}
 
-      {/* Page header (hidden on a post, which brings its own H1) */}
-      <div className={`max-w-6xl mx-auto px-4 pt-10 pb-4 ${isPostView ? 'hidden' : ''}`}>
-        <Heading className="paint text-[3.4rem] md:text-[5.6rem] mb-5">
-          News &amp; Tips
-        </Heading>
-        <p className="text-lg opacity-80 max-w-2xl">
+      {/* Page header (hidden on a post, which brings its own H1). api/blog-post.ts looks for this exact
+          heading, so keep it a plain <h1 class="…">News &amp; Tips</h1>. */}
+      <Lane className={`top-of-reading blog-top ${isPostView ? 'hidden' : ''}`} trees={[['r', 10, 2]]}>
+        <Heading className="paint">News &amp; Tips</Heading>
+        <p>
           Stay informed with the latest updates, safety tips, and guides from our
           expert towing and recovery team.
         </p>
-      </div>
+      </Lane>
 
-      <div className="max-w-6xl mx-auto px-4 py-12">
+      <Paper>
         {/* A post sent by the server lands here */}
         <div
           ref={postSlot}
-          className="empty:hidden prose prose-lg dark:prose-invert max-w-3xl mx-auto prose-headings:font-display prose-a:text-[var(--blue)] prose-img:w-full"
+          className="empty:hidden prose prose-lg dark:prose-invert max-w-3xl prose-headings:font-display prose-headings:font-extrabold prose-h1:leading-[1.08] prose-h1:text-balance prose-a:text-[var(--blue)] prose-img:w-full"
         />
 
         {/* Soro AI blog embed — the script populates #soro-blog */}
@@ -96,9 +96,9 @@ export default function BlogIndex() {
         {/* The server's list of every post lands here, under Soro's listing */}
         <div
           ref={listSlot}
-          className="empty:hidden prose dark:prose-invert max-w-3xl mx-auto mt-16 prose-headings:font-display prose-a:text-[var(--blue)] prose-li:my-1"
+          className="empty:hidden prose dark:prose-invert max-w-3xl mt-16 prose-headings:font-display prose-a:text-[var(--blue)] prose-li:my-1"
         />
-      </div>
-    </main>
+      </Paper>
+    </Ride>
   );
 }

@@ -10,7 +10,6 @@ import SERVICE_AREAS from './data/serviceAreas';
 import SERVICES from './data/services';
 import MobileMenu from './components/MobileMenu';
 import SendLocation from './components/SendLocation';
-import Looks from './road/Looks';
 
 const TEL = 'tel:9712227994';
 
@@ -106,7 +105,6 @@ export default function App() {
       </div>
       <Footer />
       <PhoneBar />
-      <Looks />
     </div>
   );
 }

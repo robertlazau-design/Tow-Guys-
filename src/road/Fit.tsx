@@ -8,7 +8,7 @@ export default function Fit({ lines, className = '' }: { lines: string[]; classN
       {lines.map((l, i) => (
         <React.Fragment key={l}>
           {i > 0 && ' '}
-          <span className="fit" style={{ '--w1': ems(l, 'block'), '--w2': ems(l, 'tall'), '--w3': ems(l, 'tight') } as React.CSSProperties}>{l}</span>
+          <span className="fit" style={{ '--w': ems(l) } as React.CSSProperties}>{l}</span>
         </React.Fragment>
       ))}
     </span>

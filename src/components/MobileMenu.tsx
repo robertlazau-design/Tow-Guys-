@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { X, Phone, MapPin, ChevronRight } from 'lucide-react';
+import { X, Phone, ChevronRight } from 'lucide-react';
 import SERVICES from '../data/services';
 import SERVICE_AREAS from '../data/serviceAreas';
 
@@ -19,7 +19,7 @@ export default function MobileMenu({ isOpen, onClose }: { isOpen: boolean; onClo
   }, [isOpen, onClose]);
 
   const rowClass =
-    'flex items-center justify-between py-4 border-b border-white/10 font-extrabold text-2xl';
+    'paint flex items-center justify-between py-4 border-b-2 border-white/20 text-[1.625rem]';
 
   return (
     <AnimatePresence>
@@ -64,16 +64,10 @@ export default function MobileMenu({ isOpen, onClose }: { isOpen: boolean; onClo
               </Link>
             ))}
 
-            <p className="text-base font-bold text-white/70 mt-8 mb-3">Service Areas</p>
-            <div className="flex flex-wrap gap-2">
+            <p className="text-base font-bold text-white/70 mt-8 mb-1">Service Areas</p>
+            <div className="grid grid-cols-2 gap-x-6">
               {SERVICE_AREAS.map((c) => (
-                <Link
-                  key={c.slug}
-                  to={`/towing/${c.slug}`}
-                  onClick={onClose}
-                  className="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 px-4 py-3 text-base"
-                >
-                  <MapPin className="w-3.5 h-3.5 text-current" />
+                <Link key={c.slug} to={`/towing/${c.slug}`} onClick={onClose} className="paint flex items-center min-h-14 border-b-2 border-white/20 text-[1.25rem]">
                   {c.name}
                 </Link>
               ))}

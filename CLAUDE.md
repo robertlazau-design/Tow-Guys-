@@ -14,7 +14,7 @@ The website for Tow Guys 24HR Roadside, a 24/7 towing company in Gresham, Oregon
 
 - Vite, React 19 and Tailwind CSS 4, hosted on Vercel (project `tow-guys`).
 - Pages are prerendered to static HTML by `scripts/prerender.mjs`. `npm run build` builds and prerenders. `npm run lint` type-checks.
-- Blog posts come from Soro and are served as real HTML by `api/blog-post.ts` (`/blog` and `/blog?post=<slug>`). The sitemap is `api/sitemap.ts`.
+- Blog posts come from Soro and are served as real HTML by `api/blog-post.ts` (`/blog` and `/blog?post=<slug>`). It looks for the exact heading `<h1 class="…">News &amp; Tips</h1>` in the built page, so keep that heading plain. The sitemap is `api/sitemap.ts`.
 - **IndexNow:** `.github/workflows/indexnow.yml` runs `scripts/indexnow.py`. After a merge to main that changes the site, it waits for Vercel's deploy of that commit, checks the key file is live and sends the site's pages from the live sitemap to IndexNow (Bing and the others that use it), leaving out blog posts. Every day at 14:23 UTC it sends blog posts dated yesterday or today, since Soro publishes them without a code change. Run it by hand from the Actions tab (tick "all" to send every page). The key is `public/3e63cf9b6ead0a02b8cf43e3b229f5d1.txt` and is public by design: it only proves the site owns the submissions. GitHub pauses scheduled runs after 60 days without repo activity; turn it back on from the Actions tab. Google doesn't use IndexNow; it reads the sitemap.
 
 | File | What's in it |
@@ -29,34 +29,54 @@ The website for Tow Guys 24HR Roadside, a 24/7 towing company in Gresham, Oregon
 
 ## Design: "On the way" (Dec 2026)
 
-The home page is one road seen from above. The visitor is in the right lane with the phone number painted on the pavement in front of them; Truck 22 is in the other lane, coming toward them. It backs up to a stalled car, slides its deck out, winches the car on, then rides along past a real scene for each service (hood up, flat tire, police at a wreck, a junk car in the weeds), over a rail crossing, under an overpass and past the towns. Then the white wrecker clears a reserved parking spot, the reviews are a crosswalk, and the page ends at the yard. Service and town pages open on the same road, with the page's own words painted in the lane.
+Every page is one road seen from above. The visitor is in the right lane, Truck 22 is in the other one, coming toward them.
+
+**Home.** The phone number is painted on the pavement. The truck backs up to a stalled car, slides its deck out, winches the car on, then rides along past a real scene for each service, over a rail crossing, under an overpass and past the towns. Then the white wrecker clears a reserved parking spot, the reviews are a crosswalk, and the page ends at the yard.
+
+**Service pages.** The truck rides beside the whole page. Each one shows its own job:
+
+| Page | What happens |
+| --- | --- |
+| Emergency | What we tow, parked along the way; then the road goes from day into night and the headlights come on |
+| Flatbed | What's on the deck changes as you scroll past each line |
+| Roadside | Jump start, lockout, flat, out of gas, in the ditch |
+| Accident | The crash, the recovery, the police, the yard, what to bring |
+| Junk cars | A junker on the deck, and frames showing which three photos to take |
+| Impound | The white wrecker instead of Truck 22, and a parking lot |
+
+**Town pages.** The town's name is painted in the lane, then the road crosses that town's own ground (`Place.tsx`): the yard at Gresham, the river at Troutdale, a parking lot at Wood Village, the lake and a rowboat at Fairview, nursery rows at Boring, snow at Sandy, the stone wall at Corbett, a steel bridge at Portland, the freeway at Clackamas.
+
+**News, posts and privacy.** The truck beside a sheet of paper. On a phone the paper is full width.
 
 - **Everything is sized in metres.** `--m` in `src/road/road.css` is how many pixels one metre gets. Trucks, lanes, stalls and spacing all use it. `--cl` is where the double line runs; `--lane` is the middle of the truck's lane.
-- **Looks, being chosen:** three color sets (`html[data-look]`: concrete, blacktop, blue) and three letterings (`html[data-type]`: block, tall, tight). `src/road/Looks.tsx` is a preview-only switcher that never shows on towguysgresham.com; `?look=blacktop&type=tall` works too. **Once Robert picks, delete `Looks.tsx`, the two color sets and two fonts he didn't choose, and their widths in `letters.ts`, before this goes live.**
-- **Colors:** each set is two quiet colors and one hot one. `--hot` is only for calling and texting. `--paint` is words on the road, `--slab` is a painted block, `--slab-ink` is words on it. All pairs pass 4.5:1.
-- **Type:** the lettering (`.paint`) is stretched the way letters are painted on a road, and its font size equals the height of a capital. It has capitals, numbers and basic punctuation only. Schibsted Grotesk is for everything you read. All self-hosted, with their licenses.
+- **Short words go on the road, long ones on an overpass.** A phone's lane fits about 24 letters of body text, so anything longer than a few lines goes in `<Overpass>` (navy, or `pale`). The truck drives under it.
+- **Colors** (Robert picked "Concrete" on Dec 25, 2026): pale road, navy words, and orange. `--hot` is only for calling and texting. `--paint` is words on the road, `--slab` is a painted block, `--slab-ink` is words on it. All pairs pass 4.5:1. The two sets he passed on are in commit `ecf3db2`.
+- **Type:** the lettering (`.paint`, font "Tow Guys") is Alumni Sans stretched the way letters are painted on a road, and its font size equals the height of a capital. It has capitals, numbers and basic punctuation only (no dashes longer than a hyphen). Schibsted Grotesk is for everything you read. Both self-hosted, with their licenses.
 - **`Fit`** sizes each painted line to fill the lane, using letter widths in `src/road/letters.ts`, so it's right in the HTML before any script runs.
+- **Lists in `services.ts`:** the part before the `|` is painted big, the rest follows in plain text.
 - **Shapes:** square corners. No pills, glows, tickers, icon tiles or gradient text.
-- **Pictures:** the trucks and cars are 3D models rendered from above (`tools/road`). Truck 22 is modeled on the real one. Job photos are Tow Guys' own; don't use stock.
-- **Review count** (4.9, 69 reviews) was read from Google on Dec 22, 2026. It's in `src/pages/Home.tsx`, twice.
+- **Pictures:** the trucks, cars and ground are 3D models rendered from above (`tools/road`). Truck 22 is modeled on the real one. Job photos are Tow Guys' own; don't use stock.
+- **Review count** (4.9, 69 reviews) was read from Google on Dec 22, 2026. It's in `src/pages/Home.tsx`, twice. Town pages say "50+".
 - The other two redesigns from December are on the branches `redesign-24-hours` and `redesign-one-take`.
 
 ## The road (`src/road`)
 
 | File | What's in it |
 | --- | --- |
-| `Truck.tsx` | Truck 22 in layers (shadow, chassis, deck, cable, load, cab), and the four loads with their sizes |
-| `drive.ts` | How the truck moves: where it should be, and the job (deck out, winch, deck home) |
+| `Truck.tsx` | Truck 22 in layers (shadow, chassis, deck, cable, load, cab), everything that can ride on it, and the wrecker |
+| `drive.ts` | Home page only: where the truck should be, and the job (deck out, winch, deck home) |
+| `Ride.tsx` | Inner pages: the truck riding along, and the pieces they're built from (`Lane`, `Overpass`, `Night`, `Swap`, `Turnoffs`, `Paper`) |
+| `Place.tsx` | Each town's own ground |
 | `Scene.tsx` | What's waiting at the side of the road for each service |
-| `RoadTop.tsx` | The first screen of service and town pages |
 | `Verge.tsx` | Firs, only at 1100px and wider |
 | `Fit.tsx`, `letters.ts` | Painted lines that fill their lane |
-| `Looks.tsx` | Preview only: tries colors and letterings (see above) |
+| `Roads.tsx` | Keeps names like I-84 in one piece at a line break |
 | `road.css`, `pages.css` | Styles. Both are imported at the top of `index.css`, right after Tailwind |
 
 **Keeping the truck smooth.** A phone scrolls the page on one thread and runs scripts on another, so anything a script pins to the page trembles.
 
-- There is one truck (`.run`), fixed to the screen. Scrolling only picks where it should be (`data-at`: home, low, away); CSS transitions and Web Animations take it there. Never set its position from `scrollY`.
+- **Inner pages** use no script at all: the truck is CSS `position: sticky` (`.ride-in`). The night truck and the changing loads are copies fixed at the same spot (`.rig`), each seen only through its own stretch of road (`clip-path: inset(0)`), so the line between them wipes across.
+- **Home** has one truck (`.run`), fixed to the screen. Scrolling only picks where it should be (`data-at`: home, low, away); CSS transitions and Web Animations take it there. Never set its position from `scrollY`.
 - `.run-sway` adds a few pixels of drift while riding, from a smoothed copy of the scroll.
 - The page holds still for the job (`.stage-pin`). When the pickup doesn't fit on the screen (a phone on its side, very large text) `drive.ts` adds `is-tall` and it scrolls normally, so the button can always be reached.
 - The job starts when the pickup is pinned, or 180 ms after someone stops scrolling just short of it; then the truck moves over to line up with the car (`--off`).

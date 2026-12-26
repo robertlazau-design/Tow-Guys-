@@ -18,11 +18,7 @@ v,e=stones(n,5,1,.95); v2,e2=stones(n,11,2,.55)
 a=48+ v*5.5*e**.5 - (1-e)*9 + (v2>1.0)*e2*26 + fft_noise(n,2,9,3)*1.0+fft_noise(n,10,60,4)*1.2+rng.normal(size=(n,n))*2.2
 rgb=np.stack([a*1.0,a*1.015,a*1.03],-1)
 Image.fromarray(np.clip(rgb,0,255).astype('uint8')).save('out/asphalt.png')
-# the three roads: the same stones, tinted, tiling every 640 px
-def norm(name):
-    x=np.asarray(Image.open(f'out/{name}.png').convert('L')).astype(float); return (x-x.mean())/x.std()
-grain=norm('asphalt')
-def road(name,rgb,amp):
-    x=np.stack([np.clip(v+grain*amp*(.6+.4*v/200),0,255) for v in rgb],-1).astype('uint8')
-    Image.fromarray(x).save(f'../../public/road/road-{name}.webp',quality=62,method=6)
-road('pale',(203,204,199),7.5); road('black',(27,28,30),5); road('blue',(16,62,140),6)
+# the road: the stones tinted pale, tiling every 640 px
+x=np.asarray(Image.open('out/asphalt.png').convert('L')).astype(float); grain=(x-x.mean())/x.std()
+x=np.stack([np.clip(v+grain*7.5*(.6+.4*v/200),0,255) for v in (203,204,199)],-1).astype('uint8')
+Image.fromarray(x).save('../../public/road/road.webp',quality=62,method=6)

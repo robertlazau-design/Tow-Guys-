@@ -1,5 +1,7 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
+import Fit from '../road/Fit';
+import Ride, { Lane, Paper } from '../road/Ride';
 
 const UPDATED = 'December 25, 2026';
 
@@ -68,36 +70,28 @@ const SECTIONS: { heading: string; body: React.ReactNode }[] = [
 
 export default function Privacy() {
   return (
-    <main className="min-h-screen bg-[var(--bg)] text-[var(--fg)]">
+    <Ride load="car">
       <Helmet>
         <title>Privacy Policy | Tow Guys Gresham</title>
         <meta name="description" content="How the Tow Guys LLC website handles your location, calls, texts, and analytics." />
         <link rel="canonical" href="https://www.towguysgresham.com/privacy" />
       </Helmet>
 
-      <div className="max-w-3xl mx-auto px-4 py-12 md:py-20">
-        <div className="flex items-center gap-2 mb-3">
-          <h1 className="paint text-[3.4rem] md:text-[5.6rem]">
-            Privacy Policy
-          </h1>
-        </div>
-        <p className="text-base opacity-80 mb-12">
-          Tow Guys LLC · Last updated {UPDATED}
-        </p>
+      <Lane className="top-of-reading" trees={[['r', 10, 2]]}>
+        <h1 className="paint"><Fit lines={['Privacy', 'Policy']} /></h1>
+        <p>Tow Guys LLC. Last updated {UPDATED}</p>
+      </Lane>
 
-        <div className="space-y-10">
+      <Paper>
+        <div className="terms">
           {SECTIONS.map((section) => (
             <section key={section.heading}>
-              <h2 className="font-extrabold text-2xl mb-3">
-                {section.heading}
-              </h2>
-              <p className="font-mono text-sm leading-relaxed [&_a]:text-[#0044cc] [&_a]:underline">
-                {section.body}
-              </p>
+              <h2>{section.heading}</h2>
+              <p>{section.body}</p>
             </section>
           ))}
         </div>
-      </div>
-    </main>
+      </Paper>
+    </Ride>
   );
 }
