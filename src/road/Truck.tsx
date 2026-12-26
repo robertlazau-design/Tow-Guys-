@@ -63,7 +63,7 @@ export function LoadPicture({ load, v, className = '' }: { load: AnyLoad; v?: nu
 export default function Truck({ load, eager, className = '' }: { load?: AnyLoad; eager?: boolean; className?: string }) {
   return (
     <div className={`truck ${className}`} aria-hidden="true">
-      <img className="t-shadow" src="/road/shadow.webp" alt="" width={340} height={560} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+      <img className="t-shadow" src="/road/shadow.webp" alt="" width={340} height={560} loading={eager ? 'eager' : 'lazy'} decoding="async" {...(eager ? { fetchPriority: 'high' as const } : {})} />
       <Layer name="chassis" eager={eager} />
       <div className="t-bed">
         <img className="t-bedshadow" src="/road/shadow-deck.webp" alt="" width={340} height={560} loading="lazy" decoding="async" />

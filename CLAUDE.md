@@ -55,6 +55,7 @@ Every page is one road seen from above. The visitor is in the right lane, Truck 
 - **`Fit`** sizes each painted line to fill the lane, using letter widths in `src/road/letters.ts`, so it's right in the HTML before any script runs.
 - **Lists in `services.ts`:** the part before the `|` is painted big, the rest follows in plain text.
 - **Shapes:** square corners. No pills, glows, tickers, icon tiles or gradient text.
+- **Speed:** the truck's soft shadow (`shadow.webp`) is the largest picture on the first screen, so it's what Google times as the main image. Keep `fetchPriority="high"` on it and on the parked truck's layers.
 - **Pictures:** the trucks, cars and ground are 3D models rendered from above (`tools/road`). Truck 22 is modeled on the real one. Job photos are Tow Guys' own; don't use stock.
 - **Review count** (4.9, 69 reviews) was read from Google on Dec 22, 2026. It's in `src/pages/Home.tsx`, twice. Town pages say "50+".
 - The other two redesigns from December are on the branches `redesign-24-hours` and `redesign-one-take`.
@@ -96,7 +97,7 @@ Every page is one road seen from above. The visitor is in the right lane, Truck 
 - **Mouse-only effects:** put them behind `(hover: hover) and (pointer: fine)`.
 - **Text:** keep all of it in the prerendered HTML, readable by screen readers and without JavaScript. Never hide something that was already on screen at load.
 - **The phone number comes first.** Nothing may delay or hide it; people calling may be stranded.
-- **Libraries:** don't add animation libraries. `motion` is already in the bundle.
+- **Libraries:** don't add animation libraries. `motion` came out on Dec 26, 2026: it was 44 KB (gzip) for a menu fade and a button hover, which are CSS now.
 - **Phones:** nothing may make the page scroll sideways (`scrollWidth` must equal the viewport width).
 
 ## Lead events and Speed Insights
