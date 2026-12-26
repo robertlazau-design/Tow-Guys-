@@ -210,6 +210,13 @@ body:has(#soro-ssr) .blog-top { display: none; }
   .paper-in { padding-left: calc(var(--cl) + var(--gut) - var(--lane) - 2.5 * var(--m)); }
 }
 
+/* Soro draws the list of posts itself. Same type, square corners and rules as the rest of the site. */
+#soro-blog, #soro-blog * { font-family: inherit !important; border-radius: 0 !important; }
+#soro-blog [role="feed"] > a { border: 0 !important; border-top: 3px solid #14224a !important; padding: 20px 0 28px !important; background: none !important; box-shadow: none !important; }
+#soro-blog [role="feed"] > a h2 { font-weight: 800 !important; font-size: 1.375rem !important; line-height: 1.2 !important; color: #14224a; }
+#soro-blog [role="feed"] > a p { font-size: 1.0625rem !important; line-height: 1.45 !important; }
+#soro-blog time { color: #4a4e57 !important; font-size: 1rem !important; font-weight: 600; }
+
 /* ── Every town's own ground ──────────────────────────────────────────────── */
 .place { position: relative; --half: 2.05; --side: calc(var(--lane) + var(--half) * var(--m)); --bank: calc(2.2 * var(--m)); overflow-x: clip; }
 .place-art, .place-art > i { position: absolute; inset: 0; pointer-events: none; }
