@@ -101,7 +101,7 @@ const Overpass = () => (
   <section className="over" aria-label="Accident recovery">
     <div className="over-in">
       <div className="over-copy">
-        <h2 className="paint"><Fit lines={['Trusted by', 'the Gresham', 'Police', 'Department']} /></h2>
+        <h2 className="paint"><Fit lines={['Trusted by', 'the local', 'police', 'department']} /></h2>
         <p>We work accident scenes alongside officers, recover vehicles carefully, and keep traffic moving.</p>
         <Link to="/services/accident-recovery" className="go">Accident recovery <ArrowRight className="w-5 h-5" /></Link>
       </div>

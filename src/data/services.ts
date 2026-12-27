@@ -232,7 +232,7 @@ const SERVICES: ServiceData[] = [
       {
         headline: 'Trusted by local police',
         body:
-          'Tow Guys is a Gresham-based company trusted by the Gresham Police Department. We work accident scenes alongside officers, recover vehicles carefully, and keep traffic moving.',
+          'Tow Guys is a Gresham-based company trusted by the local police department. We work accident scenes alongside officers, recover vehicles carefully, and keep traffic moving.',
       },
       {
         headline: 'Your vehicle, stored securely',
@@ -376,7 +376,7 @@ const SERVICES: ServiceData[] = [
       {
         headline: 'Local and trusted',
         body:
-          'Tow Guys is based in Gresham, serves the local community, and is trusted by the Gresham Police Department. Impounded vehicles are held at our secure yard on SE Dodge Park Blvd.',
+          'Tow Guys is based in Gresham, serves the local community, and is trusted by the local police department. Impounded vehicles are held at our secure yard on SE Dodge Park Blvd.',
       },
     ],
     faqs: [
