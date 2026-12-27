@@ -131,6 +131,11 @@ const SERVICES: ServiceData[] = [
           'In most cases, yes. A flatbed keeps all four wheels off the ground, which avoids drivetrain damage. Give dispatch your year, make and model and we\'ll confirm.',
       },
       {
+        question: 'Can a tow truck tow a lowered car?',
+        answer:
+          'Yes, on a flatbed. All four wheels ride off the road, and we load slowly and strap at proper points. Tell dispatch it\'s lowered, with the year, make and model, so the right truck comes.',
+      },
+      {
         question: 'Can you tow a motorcycle?',
         answer:
           'Yes. We transport motorcycles on our flatbeds, strapped down and secured, to dealers, repair shops or your home.',
