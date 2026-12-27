@@ -13,12 +13,12 @@ export interface ServiceData {
   serviceType: string;
   metaTitle: string;
   metaDescription: string;
-  /** Hero headline; rendered as the page H1 */
-  headline: string;
+  /** Hero headline; rendered as the page H1, one painted line each */
+  headline: string[];
   intro: string;
   /** Short line for cards that link to this page */
   summary: string;
-  /** Bullet list of what's included */
+  /** What's included. The part before the | is painted big on the road, the rest follows in plain text. */
   includes: string[];
   /** Optional "who it's for" list */
   audience?: { heading: string; items: string[] };
@@ -37,16 +37,16 @@ const SERVICES: ServiceData[] = [
     metaTitle: '24/7 Emergency Towing in Gresham, OR | Tow Guys',
     metaDescription:
       'Broken down or stuck in Gresham, Troutdale or East Portland? Tow Guys runs 24/7 emergency towing for cars, trucks, SUVs and box trucks. Call 971-222-7994.',
-    headline: '24/7 Emergency Towing in Gresham, OR',
+    headline: ['24/7', 'Emergency', 'Towing in', 'Gresham, OR'],
     intro:
       'Breakdowns don\'t keep business hours. Tow Guys dispatches tow trucks around the clock, including nights, weekends and holidays, from our yard on SE Dodge Park Blvd in Gresham.',
-    summary: 'Day or night, holidays included — breakdowns, no-starts and disabled vehicles.',
+    summary: 'Day or night, holidays included: breakdowns, no-starts and disabled vehicles.',
     includes: [
-      'Cars, SUVs, pickups and vans',
-      'Box trucks and rental trucks',
-      'Classic and collector cars',
-      'Tows to your mechanic, dealer, home or our secure yard',
-      'Night, weekend and holiday calls',
+      'Cars, SUVs|, pickups and vans',
+      'Box trucks| and rental trucks',
+      'Classics| and collector cars',
+      'To your mechanic|, dealer, home or our secure yard',
+      'Night calls|, weekends and holidays too',
     ],
     content: [
       {
@@ -95,17 +95,17 @@ const SERVICES: ServiceData[] = [
     metaTitle: 'Flatbed Towing in Gresham, OR | AWD & Classics | Tow Guys',
     metaDescription:
       'Flatbed towing in Gresham and East Portland for AWD vehicles, classics, lowered cars, motorcycles and small equipment. Call 971-222-7994.',
-    headline: 'Flatbed Towing in Gresham, OR',
+    headline: ['Flatbed', 'Towing in', 'Gresham, OR'],
     intro:
       'A flatbed carries your whole vehicle with all four wheels off the road — the safest way to move all-wheel-drive vehicles, classics, lowered cars, motorcycles and anything that can\'t roll.',
     summary: 'All four wheels off the ground for AWD, classics, motorcycles and equipment.',
     includes: [
-      'All-wheel-drive and 4x4 vehicles',
-      'Classic, collector and luxury cars',
-      'Lowered and modified vehicles',
-      'Motorcycles, strapped and secured',
-      'Small equipment such as mini excavators',
-      'Vehicles that won\'t roll or steer',
+      'All-wheel drive| and 4x4 vehicles',
+      'Classics|, collector and luxury cars',
+      'Lowered| and modified vehicles',
+      'Motorcycles|, strapped and secured',
+      'Small equipment| such as mini excavators',
+      'Won\'t roll| or won\'t steer',
     ],
     content: [
       {
@@ -154,16 +154,16 @@ const SERVICES: ServiceData[] = [
     metaTitle: 'Roadside Assistance in Gresham, OR | Jump Starts | Tow Guys',
     metaDescription:
       'Dead battery, locked out, flat tire or out of gas in Gresham or East Portland? Tow Guys roadside assistance is available 24/7. Call 971-222-7994.',
-    headline: 'Roadside Assistance in Gresham, OR',
+    headline: ['Roadside', 'Assistance', 'in Gresham, OR'],
     intro:
       'Not every problem needs a tow. For dead batteries, lockouts, flat tires and empty tanks, Tow Guys comes to you and gets you moving again — and if it turns out you do need a tow, the truck is already there.',
     summary: 'Jump starts, lockouts, tire changes and fuel delivery, 24/7.',
     includes: [
-      'Jump starts for dead batteries',
-      'Car lockouts — keys locked inside',
-      'Flat tire changes with your spare',
-      'Fuel delivery when you run out of gas',
-      'Winch-outs from ditches, mud and snow',
+      'Jump starts| for dead batteries',
+      'Car lockouts|, keys locked inside',
+      'Flat tires| changed with your spare',
+      'Fuel delivery| when you run out of gas',
+      'Winch-outs| from ditches, mud and snow',
     ],
     content: [
       {
@@ -212,16 +212,16 @@ const SERVICES: ServiceData[] = [
     metaTitle: 'Accident Towing & Recovery in Gresham, OR | Tow Guys',
     metaDescription:
       'Accident towing and recovery in Gresham, Troutdale and East Portland. We work with police and insurance and store vehicles securely. Call 971-222-7994.',
-    headline: 'Accident Towing & Recovery in Gresham, OR',
+    headline: ['Accident', 'Towing &', 'Recovery in', 'Gresham, OR'],
     intro:
       'After a crash, you need the scene cleared safely and your vehicle somewhere secure. Tow Guys recovers damaged vehicles from roads, ditches and embankments and works alongside local police at the scene.',
     summary: 'Crash scene recovery, secure storage, and coordination with police and insurance.',
     includes: [
-      'Towing damaged and non-drivable vehicles',
-      'Recovery from ditches, embankments and off-road',
-      'Scene cleanup coordination with law enforcement',
-      'Secure storage at our Gresham yard',
-      'Release to you, your insurer or your body shop',
+      'Damaged| and non-drivable vehicles towed',
+      'Recovery| from ditches, embankments and off-road',
+      'Scene cleanup|, coordinated with law enforcement',
+      'Secure storage| at our Gresham yard',
+      'Release to you|, your insurer or your body shop',
     ],
     content: [
       {
@@ -270,15 +270,15 @@ const SERVICES: ServiceData[] = [
     metaTitle: 'Cash for Junk Cars in Gresham, OR | Free Removal | Tow Guys',
     metaDescription:
       'Sell your junk or unwanted car for cash in Gresham and East Portland. Text 3 photos for a quote and we\'ll tow it away. Call or text 971-222-7994.',
-    headline: 'Cash for Junk Cars in Gresham, OR',
+    headline: ['Cash for', 'Junk Cars', 'in Gresham, OR'],
     intro:
       'Got a car that doesn\'t run, failed inspection or is just taking up space? Tow Guys buys junk and unwanted vehicles and tows them away — no need to get it running first.',
     summary: 'Text 3 photos, get a quote, and we tow it away.',
     includes: [
-      'Running or non-running vehicles',
-      'Wrecked, damaged and high-mileage cars',
-      'Quotes by text from your photos',
-      'Pickup from your driveway, street or shop',
+      'Running or not|, we buy both',
+      'Wrecked|, damaged and high-mileage cars',
+      'Quotes by text| from your photos',
+      'We pick it up| from your driveway, street or shop',
     ],
     steps: {
       heading: 'How it works',
@@ -329,16 +329,16 @@ const SERVICES: ServiceData[] = [
     metaTitle: 'Private Property & Impound Towing in Gresham, OR | Tow Guys',
     metaDescription:
       'Private property impound towing for apartments, HOAs, shopping centers and businesses in Gresham. No cost to the property owner. Call 971-222-7994.',
-    headline: 'Private Property Impound Towing in Gresham, OR',
+    headline: ['Private', 'Property', 'Impound', 'Towing in', 'Gresham, OR'],
     intro:
       'Take back control of your parking. Tow Guys removes abandoned, unauthorized and illegally parked vehicles from private property — and it costs the property nothing. The vehicle owner pays for the tow and storage.',
-    summary: 'Parking enforcement for apartments, HOAs and businesses — no cost to you.',
+    summary: 'Parking enforcement for apartments, HOAs and businesses, at no cost to you.',
     includes: [
-      'Abandoned and inoperable vehicles',
-      'Unauthorized parking in reserved or customer-only spaces',
-      'Fire lanes, blocked access and illegal parking',
-      'Parking signage for your property',
-      '24/7 response',
+      'Abandoned| and inoperable vehicles',
+      'Unauthorized| parking in reserved or customer-only spaces',
+      'Fire lanes|, blocked access and illegal parking',
+      'Parking signs| for your property',
+      '24/7| response',
     ],
     audience: {
       heading: 'Perfect for',

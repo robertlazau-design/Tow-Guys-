@@ -1,0 +1,286 @@
+/* Service, town and privacy pages. The road itself, the truck and the overpasses are in road.css. */
+
+/* ── Truck 22 rides beside the whole page ─────────────────────────────────── */
+.ride-page > .ride { top: calc(var(--yride) - var(--head)); }
+.wrecker { width: calc(4.35 * var(--m)); height: calc(9.3 * var(--m)); margin-left: calc(0.2 * var(--m)); }
+.wrecker img { display: block; width: 100%; height: 100%; max-width: none; }
+/* the same truck, in the same place on screen, seen only through its own stretch of road */
+.rig { position: fixed; left: calc(var(--lane) - 1.75 * var(--m)); top: var(--yride); pointer-events: none; }
+/* its own piece of the lane, from the left edge to the double line */
+.swap { --c1: calc(1.15 * var(--m)); --c2: calc(2.95 * var(--m)); --w: calc(0.62 * var(--m)); --y: calc(0.1 * var(--m)); position: absolute; z-index: 0; inset-block: 0; left: calc(var(--lane) - 2.05 * var(--m) - var(--cl) - var(--gut)); width: calc(var(--cl) - var(--lane) + 2.2 * var(--m)); clip-path: inset(0); pointer-events: none;
+  background: linear-gradient(270deg, var(--line) var(--y), transparent 0 calc(2 * var(--y)), var(--line) 0 calc(3 * var(--y)), transparent 0), linear-gradient(90deg, transparent calc(var(--c1) - var(--w)), var(--wheel) var(--c1), transparent calc(var(--c1) + var(--w)), transparent calc(var(--c2) - var(--w)), var(--wheel) var(--c2), transparent calc(var(--c2) + var(--w))), var(--road) var(--road-img) 0 0 / 420px; }
+@media (min-width: 1100px) { .swap { border-left: 7px solid var(--line); } }
+
+/* ── First screen ─────────────────────────────────────────────────────────── */
+.ptop { min-height: calc(100svh - var(--head)); }
+.ptop .lane { min-height: inherit; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: start; gap: 18px; padding-block: 20px 48px; }
+.ptop h1.paint, .town { width: 100%; --max: 13svh; --lead: 8px; }
+.ptop h1.paint { margin-bottom: 6px; }
+.crumb { font-weight: 700; font-size: 1rem; }
+.crumb a { text-decoration: underline; text-underline-offset: 4px; padding-block: 10px; }
+.ptop-lead { font-size: 1.125rem; line-height: 1.42; font-weight: 500; max-width: 32em; text-wrap: pretty; }
+.ptop-go { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; width: 100%; }
+.ptop .btn-big { padding-inline: 16px 18px; gap: 12px; }
+.town-h1 { font-weight: 800; font-size: 1.375rem; line-height: 1.2; text-wrap: balance; }
+@media (max-width: 699px) { .ptop .lane { align-content: start; } .ptop :is(.ptop-lead, .crumb ~ .btn-line) { order: 2; } .ptop-lead { margin-top: 4px; } .ptop .btn-line { padding-inline: 12px; width: 100%; font-size: 1.0625rem; } .ptop .btn-big { width: 100%; justify-content: flex-start; } }
+@media (min-width: 700px) {
+  .ptop-lead { font-size: 1.375rem; }
+  .ptop h1.paint { --max: calc(46svh / var(--lines, 4)); --lead: 14px; margin-bottom: 14px; }
+  .town { --max: 24svh; --lead: 16px; }
+  .town-h1 { font-size: clamp(1.6rem, 2.6vw, 2.6rem); max-width: 20em; }
+  .ptop .btn-big { padding-inline: 26px 30px; gap: 18px; }
+  .ptop .btn-line { min-height: 84px; }
+  .ptop-go { width: auto; }
+}
+@media (orientation: landscape) and (max-height: 500px) { .ptop h1.paint, .town { --max: 15svh; } .ptop-lead { font-size: 1rem; } }
+
+/* ── What we handle: one stop after another ───────────────────────────────── */
+.sign { font-weight: 800; font-size: 1.25rem; line-height: 1.3; margin-bottom: 30px; }
+.stops, .quote, .collect, .stalls, .steps, .ahead { padding-block: calc(2.2 * var(--m)); }
+.stops li { position: relative; }
+.stops li + li { margin-top: clamp(64px, 8vw, 110px); }
+.stop-words { position: relative; z-index: 1; }
+.stops b.paint, .night b.paint { display: block; }
+.after { display: block; margin-top: 12px; font-size: 1.125rem; line-height: 1.35; font-weight: 600; max-width: 22em; text-wrap: pretty; }
+.after::first-letter { text-transform: uppercase; }
+/* a two-letter word shouldn't shout */
+@media (max-width: 699px) { .stops .fit, .night .fit, .stalls .fit { --max: 62px; } }
+/* flatbed: each stretch of road has something else on the deck */
+.stops-swap { padding-bottom: 0; }
+.stops-swap li + li { margin: 0; }
+.stops-swap li { min-height: 62svh; display: grid; align-content: center; padding-block: 48px; }
+.stops-swap li:first-child { align-content: start; padding-top: 0; min-height: 60svh; }
+.stops-swap li + li::before { content: ""; position: absolute; z-index: 1; top: 0; left: calc(-1 * (var(--cl) + var(--gut))); width: 100vw; height: calc(0.1 * var(--m)); background: var(--line); }
+@media (min-width: 700px) {
+  .sign { font-size: 1.625rem; }
+  .stops .fit, .night .fit { --max: 12svh; }
+  .stops .fitbox { --lead: 14px; }
+  .stops:not(.stops-swap) li { display: grid; grid-template-columns: minmax(0, 1fr) calc(4.7 * var(--m)); column-gap: 3vw; align-items: center; }
+  .stops .scene { margin: 0; }
+  .stops-swap .fit { --max: 17svh; }
+  .after { font-size: 1.5rem; margin-top: 20px; }
+}
+
+/* ── After dark ───────────────────────────────────────────────────────────── */
+.night { position: relative; z-index: 3; clip-path: inset(0); --paint: #f3f3ee; --line: rgb(251 251 248 / 0.78); --wheel: rgb(0 0 0 / 0.3); --ring: #f3f3ee; color: var(--paint); background: linear-gradient(rgb(9 14 30 / 0.93) 0 0), var(--road-img) 0 0 / 420px; border-block: calc(0.1 * var(--m)) solid var(--line); }
+.night .lane { display: grid; align-content: center; min-height: 100svh; gap: 34px; padding-block: calc(2.4 * var(--m)); }
+.night .truck img { filter: brightness(0.42) saturate(0.9); }
+.night .t-shadow { opacity: 0 !important; }
+.night .t-beacon { opacity: 1; }
+.night .t-hazards { display: none; }
+.beams { position: absolute; max-width: none; left: calc(-2.75 * var(--m)); top: calc(9.05 * var(--m)); width: calc(9 * var(--m)); height: calc(11.2 * var(--m)); }
+.night-photo { width: 100%; max-width: 44em; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.night-pin h2 { font-weight: 800; font-size: 1.5rem; line-height: 1.2; }
+.night-pin p { margin: 12px 0 20px; font-size: 1.125rem; line-height: 1.45; font-weight: 500; max-width: 32em; }
+.night .btn { padding-inline: 10px; width: 100%; max-width: 22em; font-size: clamp(0.9375rem, 4.5vw, 1.1875rem); }
+@media (min-width: 700px) { .night-pin h2 { font-size: 2.25rem; } .night-pin p { font-size: 1.375rem; } .night .btn { min-height: 68px; font-size: 1.375rem; } }
+@media (prefers-reduced-motion: no-preference) { .night .t-beacon b { animation: tg-strobe 1.1s steps(1) infinite; } .night .t-beacon b:last-child { animation-delay: -0.55s; } }
+
+/* ── Things painted at the roadside ───────────────────────────────────────── */
+.d-stall, .d-hatch, .d-fence, .d-frames, .d-reserved { position: absolute; inset: 0; }
+.d-stall { border: calc(0.1 * var(--m)) solid var(--line); border-top: 0; border-bottom: 0; }
+.d-reserved { color: var(--paint); font-family: var(--lettering), sans-serif; font-weight: 900; text-transform: uppercase; }
+.d-hatch { border: calc(0.12 * var(--m)) solid var(--line); background: repeating-linear-gradient(52deg, var(--line) 0 calc(0.16 * var(--m)), transparent 0 calc(0.8 * var(--m))); }
+.d-fence, .fence { background: linear-gradient(var(--ink) 0 3px, transparent 0), repeating-linear-gradient(90deg, var(--ink) 0 4px, transparent 0 calc(1.8 * var(--m))), repeating-linear-gradient(45deg, color-mix(in srgb, var(--paint) 60%, transparent) 0 1px, transparent 0 7px), repeating-linear-gradient(-45deg, color-mix(in srgb, var(--paint) 60%, transparent) 0 1px, transparent 0 7px); }
+.d-frames i { --l: 5px; --s: 22px; position: absolute; font-style: normal; background:
+  linear-gradient(#fff 0 0) 0 0 / var(--s) var(--l), linear-gradient(#fff 0 0) 0 0 / var(--l) var(--s), linear-gradient(#fff 0 0) 100% 0 / var(--s) var(--l), linear-gradient(#fff 0 0) 100% 0 / var(--l) var(--s),
+  linear-gradient(#fff 0 0) 0 100% / var(--s) var(--l), linear-gradient(#fff 0 0) 0 100% / var(--l) var(--s), linear-gradient(#fff 0 0) 100% 100% / var(--s) var(--l), linear-gradient(#fff 0 0) 100% 100% / var(--l) var(--s), rgb(255 255 255 / 0.2); background-repeat: no-repeat; }
+.d-frames b { position: absolute; padding: 4px 8px 5px; background: var(--slab); color: var(--slab-ink); font-weight: 800; font-size: 0.9375rem; line-height: 1; white-space: nowrap; }
+.d-frames i:nth-child(1) { left: 5%; top: 71%; width: 68%; height: 20%; }
+.d-frames i:nth-child(1) b { left: 0; top: 100%; }
+.d-frames i:nth-child(2) { left: 53%; top: 20%; width: 24%; height: 47%; }
+.d-frames i:nth-child(2) b { left: 100%; top: 0; }
+.d-frames i:nth-child(3) { left: 13%; top: 36%; width: 36%; height: 31%; }
+.d-frames i:nth-child(3) b { left: 0; bottom: 100%; }
+
+/* ── Text three photos ────────────────────────────────────────────────────── */
+@media (min-width: 700px) {
+  .quote .lane { display: grid; grid-template-columns: minmax(0, 1fr) calc(4.7 * var(--m)); column-gap: 3vw; align-items: start; }
+  .quote h2 { --max: 17svh; --lead: 16px; }
+  .quote .scene { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+  .quote .junk { align-self: end; }
+}
+
+/* ── Bring these, stalls, steps ───────────────────────────────────────────── */
+.collect .bring { border-color: var(--paint); margin-top: 24px; max-width: 46em; }
+.collect .bring li { border-color: var(--paint); }
+.collect .bring li.bring-cash { background: var(--slab); color: var(--slab-ink); }
+.collect h2 { --max: 15svh; }
+.stalls ul { display: grid; border-bottom: calc(0.1 * var(--m)) solid var(--line); }
+.stalls li { border-top: calc(0.1 * var(--m)) solid var(--line); padding: 22px 0 22px 14px; }
+.stalls .fitbox { --max: 8svh; }
+.steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 18px; align-items: start; font-size: 1.1875rem; line-height: 1.4; font-weight: 600; }
+.steps li + li { margin-top: 56px; }
+.steps b { font-size: calc(2 * var(--m)); line-height: 1; min-width: 0.55em; }
+@media (min-width: 700px) {
+  .stalls ul { grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 0; border-right: calc(0.1 * var(--m)) solid var(--line); }
+  .stalls li { border-top: 0; border-left: calc(0.1 * var(--m)) solid var(--line); min-height: calc(5 * var(--m)); padding: 20px 16px; display: grid; align-content: end; }
+  .steps li { font-size: 1.75rem; line-height: 1.35; column-gap: 34px; align-items: center; }
+  .steps li span { max-width: 24em; }
+}
+@media (min-width: 700px) and (max-width: 1099px) { .stalls ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ── A stretch of open road between two overpasses ────────────────────────── */
+.now { padding-block: calc(2.6 * var(--m)); }
+.now .lane { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 14px; }
+.now h2 { width: 100%; --max: 15svh; margin-bottom: 8px; }
+.now .btn { width: 100%; max-width: 22em; padding-inline: 10px; font-size: clamp(0.9375rem, 4.5vw, 1.1875rem); }
+.now p { font-size: 1.0625rem; line-height: 1.4; font-weight: 500; }
+@media (min-width: 700px) { .now .btn { min-height: 68px; font-size: 1.375rem; } .now p { font-size: 1.25rem; } }
+
+/* ── Overpasses on these pages: they carry the reading ────────────────────── */
+.over-page { display: grid; }
+.over-pale { --slab: #e7e8e3; --slab-2: #b7bab2; --slab-ink: #14224a; --ring: #14224a; }
+.over-page h2.paint { --max: 13svh; --lead: 12px; }
+.over-plain .over-copy { padding-bottom: 0; }
+.over-rest { grid-column: 1 / -1; padding: clamp(28px, 4vw, 64px) max(16px, 3vw) clamp(44px, 6vw, 96px); display: grid; gap: 44px 5vw; }
+.over-rest article img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; margin-bottom: 20px; }
+.over-rest article :is(h2, h3) { font-weight: 800; font-size: clamp(1.5rem, 2.3vw, 2.1rem); line-height: 1.18; text-wrap: balance; }
+.over-rest article p { margin-top: 10px; font-size: 1.125rem; line-height: 1.55; font-weight: 500; max-width: 40em; text-wrap: pretty; }
+.over-loose { width: 100%; height: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+@media (min-width: 900px) {
+  .over-rest { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .over-plain .over-rest { grid-template-columns: minmax(0, 1fr); }
+  .over-page .over-copy p { font-size: 1.25rem; }
+  .over-loose:last-child:nth-child(odd) { grid-column: 1 / -1; aspect-ratio: 21 / 9; }
+}
+.faq { border-top: 3px solid currentColor; }
+.faq details { border-bottom: 3px solid currentColor; }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 64px; padding-block: 14px; cursor: pointer; list-style: none; font-weight: 800; font-size: clamp(1.1875rem, 2vw, 1.75rem); line-height: 1.25; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary svg { flex: none; transition: rotate 0.18s; }
+.faq details[open] summary svg { rotate: 45deg; }
+.faq details p { padding: 0 44px 24px 0; font-size: 1.125rem; line-height: 1.5; font-weight: 500; max-width: 46em; }
+.trust { display: grid; gap: 26px 4vw; }
+.trust h3 { font-weight: 800; font-size: 1.375rem; }
+.trust p { font-size: 1.0625rem; line-height: 1.45; font-weight: 500; margin-top: 4px; }
+@media (min-width: 900px) { .trust { grid-template-columns: repeat(3, 1fr); } .faq details p { font-size: 1.25rem; } }
+
+/* ── What's ahead: turnoffs, other services, the last call ────────────────── */
+.turnoffs li + li { margin-top: 30px; }
+.turnoffs a { display: grid; grid-template-columns: minmax(0, 1fr) 26px; column-gap: 12px; align-items: center; }
+.turnoffs small, .turnoffs p { grid-column: 1; margin-top: 8px; font-size: 1rem; font-weight: 700; line-height: 1.35; }
+.turnoffs p { font-weight: 500; font-size: 1.0625rem; line-height: 1.4; }
+.turnoffs + .sign { margin-top: calc(2.4 * var(--m)); }
+.ahead-lead { font-size: 1.0625rem; line-height: 1.5; font-weight: 500; max-width: 38em; margin-bottom: 44px; text-wrap: pretty; }
+.ahead-lead strong { font-weight: 800; }
+.also li + li { margin-top: 26px; }
+.also b { display: block; font-size: 1.3125rem; line-height: 1.2; font-weight: 800; }
+.also span { display: block; margin-top: 4px; font-size: 1.0625rem; line-height: 1.4; font-weight: 500; }
+.finish { padding-block: calc(3 * var(--m)) calc(4 * var(--m)); min-height: 78svh; }
+.finish .lane { display: grid; justify-items: start; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+.finish h2 { width: 100%; --max: 16svh; }
+.finish p { font-size: 1.0625rem; line-height: 1.45; font-weight: 500; max-width: 38em; }
+.last-areas { display: flex; flex-wrap: wrap; gap: 2px 18px; }
+.last-areas a { padding-block: 10px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.last-areas [aria-current] { text-decoration-thickness: 3px; text-underline-offset: 6px; }
+@media (max-width: 699px) { .finish .btn-big { width: 100%; justify-content: flex-start; padding-inline: 16px; gap: 12px; } }
+@media (min-width: 700px) {
+  .turnoffs .fit { --max: 9.5svh; }
+  .turnoffs a { grid-template-columns: minmax(0, 1fr) 11em clamp(30px, 3.2vw, 46px); column-gap: 28px; }
+  .turnoffs small { grid-column: 2; grid-row: 1; margin: 0; font-size: 1.1875rem; }
+  .turnoffs .turn { grid-column: 3; width: 100%; }
+  .turnoffs li + li { margin-top: 38px; }
+  .turnoffs p { font-size: 1.25rem; }
+  .ahead-lead { font-size: 1.25rem; }
+  .also { display: grid; grid-template-columns: 1fr 1fr; gap: 34px 4vw; }
+  .also li + li { margin: 0; }
+  .also b { font-size: 1.625rem; }
+  .also span, .finish p { font-size: 1.1875rem; }
+}
+@media (hover: hover) and (pointer: fine) { .turnoffs .turn { transition: translate 0.2s; } .turnoffs a:hover .turn { translate: 8px 0; } .also a:hover b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; } }
+
+/* ── Pages that are all reading ───────────────────────────────────────────── */
+.top-of-reading { min-height: calc(11.4 * var(--m)); }
+.top-of-reading .lane { padding-block: calc(1.4 * var(--m)) calc(1.4 * var(--m)); }
+.top-of-reading h1 { --max: 17svh; --lead: 14px; }
+.top-of-reading p { margin-top: 18px; font-size: 1.125rem; line-height: 1.42; font-weight: 500; max-width: 32em; }
+.paper { position: relative; z-index: 3; background: var(--bg); color: var(--fg); --ring: #14224a; min-height: 70svh; }
+.paper-in { padding: clamp(40px, 5vw, 84px) max(16px, 3vw) clamp(60px, 7vw, 120px); }
+.terms { display: grid; gap: 40px; max-width: 46em; }
+.terms h2 { font-weight: 800; font-size: 1.5rem; line-height: 1.2; margin-bottom: 10px; }
+.terms p { font-size: 1.125rem; line-height: 1.6; }
+.terms a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 700px) { .top-of-reading p { font-size: 1.375rem; } }
+@media (min-width: 1100px) {
+  .paper { margin-left: calc(var(--lane) + 2.5 * var(--m)); }
+  .paper-in { padding-left: calc(var(--cl) + var(--gut) - var(--lane) - 2.5 * var(--m)); }
+}
+
+/* ── Every town's own ground ──────────────────────────────────────────────── */
+.place { position: relative; --half: 2.05; --side: calc(var(--lane) + var(--half) * var(--m)); --bank: calc(2.2 * var(--m)); overflow-x: clip; }
+.place-art, .place-art > i { position: absolute; inset: 0; pointer-events: none; }
+.place-art { overflow: clip; }
+.place-art > i, .place-art > img { position: absolute; display: block; }
+.place-art img { max-width: none; }
+.place-road { inset: 0 auto 0 calc(var(--lane) - var(--half) * var(--m)) !important; width: calc(2 * var(--half) * var(--m)); z-index: 1; --c1: calc((var(--half) - 0.9) * var(--m)); --c2: calc((var(--half) + 0.9) * var(--m)); --w: calc(0.62 * var(--m)); background: linear-gradient(90deg, transparent calc(var(--c1) - var(--w)), var(--wheel) var(--c1), transparent calc(var(--c1) + var(--w)), transparent calc(var(--c2) - var(--w)), var(--wheel) var(--c2), transparent calc(var(--c2) + var(--w))), var(--road) var(--road-img) 0 0 / 420px; }
+.place-in { position: relative; z-index: 3; min-height: calc(17 * var(--m)); display: grid; align-content: center; gap: 12px; padding: calc(3.4 * var(--m)) var(--edge) calc(3.4 * var(--m)) calc(var(--side) + 0.5 * var(--m)); }
+.place-in h2 { font-weight: 800; font-size: 1.3125rem; line-height: 1.2; }
+.place-in p { font-size: 1.0625rem; line-height: 1.4; font-weight: 600; text-wrap: pretty; }
+.place-in ul { margin-top: 26px; display: grid; gap: 26px; }
+.place-in li { font-size: clamp(1.5rem, 6.9vw, 2.1rem); line-height: 1.14; }
+@media (min-width: 700px) {
+  .place-in { padding-left: calc(var(--side) + 1.2 * var(--m)); min-height: calc(15 * var(--m)); }
+  .place-in h2 { font-size: 2rem; }
+  .place-in p { font-size: 1.375rem; max-width: 30em; }
+  .place-in ul { margin-top: 34px; gap: 30px; }
+  .place-in li { font-size: clamp(2.6rem, 4.7vw, 5.6rem); }
+}
+/* water: the river, the lake, under the bridge, and far below the Gorge road */
+.place:is(.place-river, .place-lake, .place-steel, .place-gorge) { color: #fff; --ring: #fff; background: #19344a url("/road/water.webp") 0 0 / calc(8 * var(--m)); }
+.place:is(.place-river, .place-lake, .place-steel) .place-road { box-shadow: calc(0.9 * var(--m)) calc(0.2 * var(--m)) calc(0.35 * var(--m)) rgb(4 12 24 / 0.5); }
+.bank { height: var(--bank); background: url("/road/bank.webp") 0 0 / calc(6 * var(--m)) 100% repeat-x; }
+.place-art > .bank-top { inset: calc(var(--bank) * -0.5) 0 auto; }
+.place-art > .bank-bottom { inset: auto 0 calc(var(--bank) * -0.5); }
+.place-art > .side { inset: 0 auto; z-index: 2; width: calc(1.6 * var(--m)); background: url("/road/rail-side.webp") 0 0 / 100% calc(3 * var(--m)) repeat-y; }
+.place-art > .side-l { left: calc(var(--lane) - (var(--half) + 0.5) * var(--m)); }
+.place-art > .side-r { left: calc(var(--side) - 0.5 * var(--m)); }
+.place-art > .side-wall { left: calc(var(--side) - 0.5 * var(--m)); background-image: url("/road/wall.webp"); }
+.place-lake .place-boat { right: calc(-0.6 * var(--m)); bottom: calc(1.4 * var(--m)); width: calc(5 * var(--m)); height: calc(4.8 * var(--m)); }
+.place-lake .place-in { padding-bottom: calc(7 * var(--m)); }
+/* steel overhead */
+.place-steel { --half: 2.2; }
+.truss { position: absolute; z-index: 3; inset-block: 0; left: calc(var(--lane) - 2.9 * var(--m)); width: calc(5.8 * var(--m)); background: url("/road/truss.webp") 0 0 / 100% calc(6 * var(--m)) repeat-y; pointer-events: none; }
+.place-steel .place-in { padding-left: calc(var(--side) + 0.75 * var(--m)); }
+/* the Gorge: stone guard wall, a wooded slope, the Columbia below it */
+.place-art > .slope { background: #46614f var(--road-img) 0 0 / 420px; background-blend-mode: multiply; filter: brightness(0.62); -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--side) + 10.8 * var(--m)), transparent calc(var(--side) + 11.3 * var(--m))); mask-image: linear-gradient(90deg, #000 calc(var(--side) + 10.8 * var(--m)), transparent calc(var(--side) + 11.3 * var(--m))); }
+.place-fir { width: calc(10 * var(--m)); height: calc(11.2 * var(--m)); }
+.place-fir-2 { width: calc(7 * var(--m)); height: calc(7.84 * var(--m)); }
+.place-art > .place-fir { left: calc(100vw - 4.9 * var(--m)); top: calc(-2.4 * var(--m)); }
+.place-art > .place-fir-2 { left: calc(100vw - 7.4 * var(--m)); top: auto; bottom: calc(-2.4 * var(--m)); }
+@media (max-width: 699px) {
+  .place-art > .place-fir { left: calc(100vw - 4.3 * var(--m)); top: calc(-1.4 * var(--m)); }
+  .place-art > .place-fir-2 { left: calc(100vw - 3.6 * var(--m)); bottom: calc(-1 * var(--m)); }
+  .place:is(.place-snow, .place-gorge) .place-in { padding-block: calc(9.4 * var(--m)) calc(7.4 * var(--m)); }
+}
+/* snow */
+.place-snow { background: #e8ecf0 url("/road/snow.webp") 0 0 / calc(9 * var(--m)); }
+.place-snow .place-road { box-shadow: inset 0 0 calc(0.5 * var(--m)) rgb(255 255 255 / 0.9), inset 0 0 0 calc(0.1 * var(--m)) rgb(240 243 246); }
+.place-art > .drift-top { inset: calc(-0.6 * var(--m)) 0 auto; height: calc(0.7 * var(--m)); background: url("/road/snow-edge.webp") 0 0 / calc(5 * var(--m)) 100% repeat-x; }
+.place-snow .place-art { overflow: visible; overflow-x: clip; }
+.place-art > .drift-side { inset: 0 auto; z-index: 1; left: calc(var(--side) - 0.7 * var(--m)); width: calc(0.75 * var(--m)); background: linear-gradient(90deg, transparent, rgb(232 236 240 / 0.6) 55%, #e8ecf0); }
+/* rows of young trees */
+.place-nursery { color: #fff; --ring: #fff; background: #4a3426; }
+.place-art > .rows-of-trees { background: url("/road/nursery.webp") calc(var(--side) + 0.2 * var(--m)) 0 / calc(3 * var(--m)) auto; }
+.place-nursery .place-in > * { width: fit-content; }
+.place-nursery .place-in :is(h2, p, li) { background: var(--slab); color: var(--slab-ink); width: fit-content; padding: 8px 12px; }
+.place-nursery .place-in { gap: 0; } .place-nursery .place-in ul { gap: 14px; margin-top: 30px; }
+/* parked cars: the town center lot, and the yard back home */
+.place:is(.place-lot, .place-yard, .place-freeway) { color: var(--paint); background: var(--road) var(--road-img) 0 0 / 420px; }
+.place-car { width: calc(3.7 * var(--m)); height: calc(5.9 * var(--m)); flex: none; }
+.place-cars { position: absolute; left: var(--side); display: flex; --stall: calc(2.75 * var(--m)); }
+.place-cars::before { content: ""; position: absolute; inset: 0 auto 0 calc(0.25 * var(--m)); width: calc(20 * var(--stall)); height: calc(5 * var(--m)); background: repeating-linear-gradient(90deg, var(--line) 0 calc(0.1 * var(--m)), transparent 0 var(--stall)); }
+.place-cars .place-car { position: relative; margin-right: calc(-0.95 * var(--m)); }
+.place-cars-top { top: calc(0.5 * var(--m)); }
+.place-cars-bottom { bottom: calc(0.3 * var(--m)); }
+.place-lot .place-in { padding-block: calc(7.4 * var(--m)); }
+.place-yard .place-in { padding-top: calc(7.6 * var(--m)); }
+.place-art > .fence { inset: calc(0.1 * var(--m)) 0 auto; height: calc(0.45 * var(--m)); z-index: 2; }
+.place-lot .place-road, .place-yard .place-road { border-right: calc(0.1 * var(--m)) solid var(--line); }
+/* I-205 */
+.place-art > .lanes { left: var(--side); bottom: auto; height: calc(7.2 * var(--m)); --lw: calc(4.1 * var(--m)); background: repeating-linear-gradient(90deg, transparent 0 calc(var(--lw) - 0.1 * var(--m)), var(--line) 0 var(--lw)); -webkit-mask-image: repeating-linear-gradient(#000 0 calc(1.4 * var(--m)), transparent 0 calc(3.6 * var(--m))); mask-image: repeating-linear-gradient(#000 0 calc(1.4 * var(--m)), transparent 0 calc(3.6 * var(--m))); }
+.place-art > .lanes-bottom { top: auto; bottom: 0; height: calc(6.6 * var(--m)); }
+.place-art > .traffic { left: calc(var(--side) + (var(--n) * 4.1 + 0.6) * var(--m)); top: calc(var(--t) * var(--m)); }
+.place-art > .traffic-last { top: auto; bottom: calc(var(--t) * var(--m)); }
+.place-freeway .place-road { border-inline: calc(0.1 * var(--m)) solid var(--line); }
+.place-freeway .place-in { padding-block: calc(7.8 * var(--m)) calc(7.2 * var(--m)); }

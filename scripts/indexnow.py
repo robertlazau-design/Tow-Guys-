@@ -2,23 +2,19 @@
 
 - After a merge to main that changes the site, it waits until Vercel reports the deploy of that
   commit as done (the "Vercel" commit status), checks the key file is live, then submits the
-  pages in the live sitemap (not the blog posts).
-- Every day: blog posts whose sitemap date is yesterday or today, since Soro publishes
-  them without a code change.
-- By hand from the Actions tab: the same pages, or every page in the sitemap when "all" is ticked.
+  pages in the live sitemap.
+- By hand from the Actions tab: the same pages.
 The key in public/<key>.txt is public by design: IndexNow uses it only to prove the site owns the
 submissions. Google doesn't use IndexNow; it reads the sitemap.
 """
-import datetime, glob, json, os, re, sys, time, urllib.request, urllib.error
+import glob, json, os, re, sys, time, urllib.request, urllib.error
 
 SITE = "https://www.towguysgresham.com"
 HOST = "www.towguysgresham.com"
-PUSH_SKIP = r"/blog\?post="  # blog posts come from Soro, not from code; the daily run sends new ones
 REPO = os.environ.get("GITHUB_REPOSITORY", "robertlazau-design/Tow-Guys-")
 SHA = os.environ.get("GITHUB_SHA", "")
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
 EVENT = os.environ.get("GITHUB_EVENT_NAME", "push")
-SUBMIT_ALL = os.environ.get("SUBMIT_ALL") == "true"
 
 files = [p for p in glob.glob("public/*.txt") if re.fullmatch(r"public/[0-9a-f]{32}\.txt", p)]
 if len(files) != 1:
@@ -76,25 +72,11 @@ else:
     sys.exit(f"The key file isn't live at {SITE}/{KEY}.txt, so nothing was submitted.")
 
 # 3. Pick the pages from the live sitemap.
-pages = []
-for block in get(f"{SITE}/sitemap.xml?t={int(time.time())}").split("<url>")[1:]:
-    loc = re.search(r"<loc>([^<]+)</loc>", block)
-    if loc and loc.group(1).strip().startswith(SITE):
-        lastmod = re.search(r"<lastmod>([^<]+)</lastmod>", block)
-        pages.append((loc.group(1).strip().replace("&amp;", "&"), lastmod.group(1).strip()[:10] if lastmod else ""))
-if SUBMIT_ALL:
-    urls, why = [u for u, _ in pages], "every page in the sitemap"
-elif EVENT == "schedule":
-    since = (datetime.datetime.now(datetime.timezone.utc).date() - datetime.timedelta(days=1)).isoformat()
-    urls, why = [u for u, d in pages if d and d >= since], f"pages dated {since} or later"
-else:
-    urls, why = [u for u, _ in pages if not (PUSH_SKIP and re.search(PUSH_SKIP, u))], "the site's pages"
+urls = [u.strip().replace("&amp;", "&") for u in re.findall(r"<loc>([^<]+)</loc>", get(f"{SITE}/sitemap.xml?t={int(time.time())}"))]
+urls = [u for u in urls if u.startswith(SITE)]
 if not urls:
-    if EVENT == "schedule":
-        print("Nothing new to submit today.")
-        sys.exit(0)
     sys.exit("The live sitemap lists no pages, so nothing was submitted.")
-print(f"Submitting {len(urls)} URL(s), {why}: {urls}")
+print(f"Submitting {len(urls)} URL(s): {urls}")
 
 # 4. Submit.
 body = {"host": HOST, "key": KEY, "keyLocation": f"{SITE}/{KEY}.txt", "urlList": urls}
@@ -106,7 +88,7 @@ try:
         status = r.status
 except urllib.error.HTTPError as e:
     sys.exit(f"IndexNow said {e.code}: {e.read().decode('utf-8', 'replace')[:300]}")
-msg = f"IndexNow accepted {len(urls)} URL(s) (HTTP {status}), {why}."
+msg = f"IndexNow accepted {len(urls)} URL(s) (HTTP {status})."
 print(msg)
 summary = os.environ.get("GITHUB_STEP_SUMMARY")
 if summary:

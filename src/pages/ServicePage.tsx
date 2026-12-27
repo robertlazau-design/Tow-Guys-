@@ -1,15 +1,29 @@
 import React from 'react';
 import { useParams, Navigate, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Phone, MapPin, ArrowLeft, ChevronDown, Check } from 'lucide-react';
+import { ArrowRight, Phone, Plus } from 'lucide-react';
 import SERVICES, { type ServiceData } from '../data/services';
 import SERVICE_AREAS from '../data/serviceAreas';
 import Picture from '../components/Picture';
 import { MagneticLink } from '../effects';
+import JunkQuote from '../components/JunkQuote';
+import SendLocation from '../components/SendLocation';
+import Fit from '../road/Fit';
+import Ride, { Lane, Night, Overpass, Painted, paintLines, Swap, Turnoffs } from '../road/Ride';
+import Scene from '../road/Scene';
+import { type AnyLoad } from '../road/Truck';
 
 const PHONE      = '(971) 222-7994';
 const PHONE_HREF = 'tel:9712227994';
 const SITE_URL   = 'https://www.towguysgresham.com';
+
+/** What Truck 22 carries. (Flatbed starts with this and changes as you go, roadside is on its way out empty, impound has its own truck.) */
+const ON_THE_DECK: Record<string, AnyLoad | undefined> = {
+  'emergency-towing': 'car',
+  'flatbed-towing': 'suv',
+  'accident-recovery': 'pickup',
+  'junk-car-removal': 'junk',
+};
 
 function buildServiceJsonLd(service: ServiceData) {
   const pageUrl = `${SITE_URL}/services/${service.slug}`;
@@ -51,23 +65,30 @@ function buildBreadcrumbJsonLd(service: ServiceData) {
   };
 }
 
-const ListCard = ({ heading, items, numbered = false }: { heading: string; items: string[]; numbered?: boolean }) => (
-  <div className="bg-white/[0.03] border border-white/10 rounded-3xl p-6 md:p-8">
-    <h2 className="font-display font-bold text-lg uppercase tracking-tight text-[var(--blue)] mb-5">{heading}</h2>
-    <ul className="space-y-3">
-      {items.map((item, i) => (
-        <li key={item} className="flex gap-3 font-mono text-sm text-white/80 leading-relaxed">
-          {numbered ? (
-            <span className="shrink-0 w-6 h-6 rounded-full bg-[var(--orange)] text-white text-xs font-bold flex items-center justify-center">{i + 1}</span>
-          ) : (
-            <Check className="shrink-0 w-4 h-4 mt-0.5 text-[var(--orange)]" />
-          )}
-          <span>{item}</span>
-        </li>
-      ))}
-    </ul>
-  </div>
+/** What's parked beside each line of "What we handle". */
+const AT_THE_ROADSIDE: Record<string, (string | undefined)[]> = {
+  'emergency-towing': ['emergency-towing', 'boxtruck', 'classic'],
+  'roadside-assistance': ['jump', 'lockout', 'flat', 'fuel', 'ditch'],
+  'accident-recovery': ['wreck', 'ditch', 'police', 'store'],
+  'junk-car-removal': ['junk-car-removal', 'wreck'],
+  'private-property-impound': ['abandoned', 'reserved', 'firelane'],
+};
+/** The flatbed page changes what's on the deck instead. */
+const DECKS: AnyLoad[] = ['suv', 'classic', 'low', 'bike', 'digger', 'pickup'];
+
+const Stop: React.FC<{ text: string; scene?: string }> = ({ text, scene }) => (
+  <li>
+    <div className="stop-words"><Painted text={text} /></div>
+    {scene && <Scene slug={scene} />}
+  </li>
 );
+
+const PICKUP = [
+  ['Valid photo ID', 'License or passport'],
+  ['Proof of ownership', 'Title or registration'],
+  ['Proof of insurance', ''],
+  ['Cash', 'The only payment we take at pickup'],
+];
 
 export default function ServicePage() {
   const { service: slug } = useParams<{ service: string }>();
@@ -80,8 +101,20 @@ export default function ServicePage() {
   const pageUrl = `${SITE_URL}/services/${service.slug}`;
   const otherServices = SERVICES.filter((s) => s.slug !== service.slug);
 
+  const slugIs = (x: string) => service.slug === x;
+  const flatbed = slugIs('flatbed-towing');
+  const night = slugIs('emergency-towing');
+  const scenes = AT_THE_ROADSIDE[service.slug] ?? [];
+  // On the emergency page the last line, and how to send your location, happen after dark
+  const stops = night ? service.includes.slice(0, -1) : service.includes;
+  const blocks = night ? service.content.slice(0, -1) : service.content;
+  const pin = service.content[service.content.length - 1];
+  const [first, ...others] = blocks;
+  const photos = service.images;
+  const inText = night ? [photos[0], photos[2]] : photos;
+
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white">
+    <Ride load={ON_THE_DECK[service.slug]} wrecker={slugIs('private-property-impound')}>
       <Helmet>
         <title>{service.metaTitle}</title>
         <meta name="description" content={service.metaDescription} />
@@ -96,168 +129,122 @@ export default function ServicePage() {
         <script type="application/ld+json">{JSON.stringify(buildBreadcrumbJsonLd(service))}</script>
       </Helmet>
 
-      <nav aria-label="Breadcrumb" className="max-w-6xl mx-auto px-4 pt-6">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-white/50 hover:text-white transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Home
-        </Link>
-        <span className="font-mono text-xs text-white/30 mx-2">/</span>
-        <span className="font-mono text-xs font-bold uppercase tracking-widest text-white/70">{service.name}</span>
-      </nav>
+      <Lane className="ptop" trees={[['l', 48, 1], ['r', 4, 2], ['l', -14, 2], ['r', 58, 1]]}>
+        <nav aria-label="Breadcrumb" className="crumb">
+          <Link to="/">Home</Link> <span aria-hidden="true">/</span> <span>{service.name}</span>
+        </nav>
+        <h1 className="paint" style={{ '--lines': service.headline.length } as React.CSSProperties}><Fit lines={service.headline} /></h1>
+        <p className="ptop-lead">{service.intro}</p>
+        <MagneticLink href={PHONE_HREF} data-spot="hero" className="btn btn-call btn-big">
+          <Phone className="w-7 h-7" /> <span><b>Call now</b><small>{PHONE}, open 24/7</small></span>
+        </MagneticLink>
+      </Lane>
 
-      {/* ── HERO ──────────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden border-b border-white/10">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0a0a0a] via-[#0a0a0a] to-[var(--blue)]/20 pointer-events-none" />
-        <div className="relative z-10 max-w-6xl mx-auto px-4 py-14 md:py-24">
-          <div className="inline-flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-4 py-1.5 mb-8">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--orange)] opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--orange)]" />
-            </span>
-            <span className="font-mono text-xs md:text-[10px] uppercase tracking-widest text-white/70 font-bold">
-              Open 24/7 — Gresham, OR
-            </span>
+      <Lane className={flatbed ? 'stops stops-swap' : 'stops'} trees={flatbed ? [['r', 6, 1], ['r', 34, 2], ['r', 62, 1]] : [['r', 6, 1], ['l', 22, 2], ['r', 44, 2], ['l', 62, 1], ['r', 82, 1]]}>
+        <h2 className="sign">What we handle</h2>
+        <ul>
+          {flatbed
+            ? stops.map((t, i) => <li key={t}>{i > 0 && <Swap load={DECKS[i]} />}<div className="stop-words"><Painted text={t} /></div></li>)
+            : stops.map((t, i) => <Stop key={t} text={t} scene={scenes[i]} />)}
+        </ul>
+      </Lane>
+
+      {night && (
+        <Night id="after-dark">
+          <div><Painted text={service.includes[service.includes.length - 1]} /></div>
+          <Picture src={photos[1].src} alt={photos[1].alt} sizes="(min-width: 700px) 44em, 58vw" className="night-photo" width={1600} height={1200} />
+          <div className="night-pin">
+            <h2>{pin.headline}</h2>
+            <p>{pin.body}</p>
+            <SendLocation className="btn-call" label="Text my location" />
           </div>
+        </Night>
+      )}
 
-          <h1 className="font-display font-bold text-4xl md:text-6xl uppercase tracking-tighter leading-[0.9] mb-6 max-w-4xl">
-            {service.headline}
-          </h1>
-          <p className="font-mono text-sm md:text-base text-white/70 max-w-2xl leading-relaxed">
-            {service.intro}
-          </p>
+      {slugIs('junk-car-removal') && (
+        <Lane className="quote" id="quote" trees={[['r', 60, 1], ['l', 30, 2]]}>
+          <h2 className="paint"><Fit lines={['Text three', 'photos']} /></h2>
+          <Scene slug="photos" />
+          <JunkQuote />
+        </Lane>
+      )}
 
-          <div className="flex flex-col sm:flex-row gap-4 mt-8">
-            <MagneticLink
-              href={PHONE_HREF}
-              data-spot="hero"
-              className="inline-flex items-center justify-center gap-3 bg-[var(--orange)] text-white px-6 sm:px-8 py-5 rounded-2xl font-display font-bold text-base sm:text-lg md:text-xl whitespace-nowrap uppercase tracking-wider hover:scale-105 active:scale-95 transition-[scale] shadow-[0_0_40px_rgba(255,85,0,0.3)]"
-            >
-              <Phone className="w-6 h-6" />
-              Call Now: {PHONE}
-            </MagneticLink>
-          </div>
-        </div>
-      </section>
+      <Overpass
+        photo={inText[0]}
+        title={<h2 className="paint"><Fit lines={paintLines(first.headline, 6.6)} /></h2>}
+        lead={<p>{first.body}</p>}
+      >
+        {others.map((block, i) => (
+          <article key={block.headline}>
+            {inText[i + 1] && <Picture src={inText[i + 1].src} alt={inText[i + 1].alt} sizes="(min-width: 900px) 46vw, 100vw" width={1600} height={1200} />}
+            <h2>{block.headline}</h2>
+            <p>{block.body}</p>
+          </article>
+        ))}
+        {/* any photo left over */}
+        {inText.slice(others.length + 1).map((img) => (
+          <Picture key={img.src} src={img.src} alt={img.alt} sizes="(min-width: 900px) 46vw, 100vw" className="over-loose" width={1600} height={1200} />
+        ))}
+      </Overpass>
 
-      {/* ── PHOTOS ────────────────────────────────────────────────────────── */}
-      <section className="border-b border-white/10">
-        <div className="grid grid-cols-1 md:grid-cols-3">
-          {service.images.map((img, i) => (
-            <div key={img.src} className="relative aspect-[4/3] overflow-hidden">
-              <Picture
-                src={img.src}
-                alt={img.alt}
-                sizes="(min-width: 768px) 33vw, 100vw"
-                loading={i === 0 ? 'eager' : 'lazy'}
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-            </div>
+      {slugIs('accident-recovery') && (
+        <Lane className="collect" trees={[['r', 30, 1], ['l', 60, 2]]}>
+          <h2 className="paint"><Fit lines={['Bring', 'these']} /></h2>
+          <ul className="bring">{PICKUP.map(([what, note]) => <li key={what} className={what === 'Cash' ? 'bring-cash' : undefined}>{what} {note && <small>{note}</small>}</li>)}</ul>
+        </Lane>
+      )}
+
+      {service.audience && (
+        <Lane className="stalls" trees={[['r', 20, 1], ['l', 70, 2]]}>
+          <h2 className="sign">{service.audience.heading}</h2>
+          <ul>{service.audience.items.map((x) => <li key={x} className="paint"><Fit lines={paintLines(x, 5)} /></li>)}</ul>
+        </Lane>
+      )}
+
+      {service.steps && (
+        <Lane className="steps" trees={[['l', 10, 1], ['r', 56, 2]]}>
+          <h2 className="sign">{service.steps.heading}</h2>
+          <ol>{service.steps.items.map((x, i) => <li key={x}><b className="paint" aria-hidden="true">{i + 1}</b><span>{x}</span></li>)}</ol>
+        </Lane>
+      )}
+
+      {!service.steps && !service.audience && !slugIs('accident-recovery') && (
+        <Lane className="now" id="stuck" trees={[['r', 20, 2]]}>
+          <h2 className="paint"><Fit lines={['Stuck', 'right now?']} /></h2>
+          <SendLocation className="btn-call" label="Text my location" />
+          <p>Opens a text to us with your map pin in it. Just press Send.</p>
+        </Lane>
+      )}
+
+      <Overpass pale title={<h2 className="paint"><Fit lines={paintLines(`${service.name} FAQs`, 6)} /></h2>}>
+        <div className="faq">
+          {service.faqs.map((faq) => (
+            <details key={faq.question}>
+              <summary><span>{faq.question}</span><Plus className="w-6 h-6" aria-hidden="true" /></summary>
+              <p>{faq.answer}</p>
+            </details>
           ))}
         </div>
-      </section>
+      </Overpass>
 
-      {/* ── WHAT'S INCLUDED ───────────────────────────────────────────────── */}
-      <section className="py-16 md:py-20 border-b border-white/10">
-        <div className="max-w-4xl mx-auto px-4 grid grid-cols-1 md:grid-cols-2 gap-6">
-          <ListCard heading="What we handle" items={service.includes} />
-          {service.audience && <ListCard heading={service.audience.heading} items={service.audience.items} />}
-          {service.steps && <ListCard heading={service.steps.heading} items={service.steps.items} numbered />}
-        </div>
-      </section>
-
-      {/* ── CONTENT ───────────────────────────────────────────────────────── */}
-      <section className="py-16 md:py-20 border-b border-white/10">
-        <div className="max-w-4xl mx-auto px-4 space-y-8">
-          {service.content.map((block) => (
-            <div key={block.headline}>
-              <h2 className="font-display font-bold text-2xl uppercase tracking-tight mb-3">{block.headline}</h2>
-              <p className="font-mono text-sm text-white/70 leading-relaxed">{block.body}</p>
-            </div>
+      <Lane className="ahead" trees={[['l', 8, 2], ['r', 30, 1], ['l', 52, 1], ['r', 78, 2]]}>
+        <h2 className="sign">Areas we serve</h2>
+        <Turnoffs items={SERVICE_AREAS.map((c) => ({ to: `/towing/${c.slug}`, name: c.name, note: c.highway }))} />
+        <h2 className="sign">Other services</h2>
+        <ul className="also">
+          {otherServices.map((s) => (
+            <li key={s.slug}><Link to={`/services/${s.slug}`}><b>{s.name} <ArrowRight className="inline w-5 h-5" aria-hidden="true" /></b><span>{s.summary}</span></Link></li>
           ))}
-        </div>
-      </section>
+        </ul>
+      </Lane>
 
-      {/* ── FAQ ───────────────────────────────────────────────────────────── */}
-      <section className="py-16 md:py-20 border-b border-white/10">
-        <div className="max-w-4xl mx-auto px-4">
-          <div className="flex items-center gap-2 mb-10">
-            <div className="w-3 h-3 bg-[var(--blue)]" />
-            <h2 className="font-display font-bold text-2xl md:text-4xl uppercase tracking-tight">
-              {service.name} FAQs
-            </h2>
-          </div>
-          <div className="space-y-4">
-            {service.faqs.map((faq) => (
-              <details key={faq.question} className="group bg-white/[0.03] border border-white/10 rounded-2xl overflow-hidden">
-                <summary className="flex items-center justify-between cursor-pointer p-6 font-display font-bold text-base md:text-lg uppercase tracking-tight group-open:text-[var(--blue)] transition-colors list-none">
-                  <span className="pr-4">{faq.question}</span>
-                  <ChevronDown className="w-5 h-5 text-white/30 group-open:rotate-180 transition-transform duration-300 shrink-0" />
-                </summary>
-                <div className="px-6 pb-6 pt-0">
-                  <p className="font-mono text-sm text-white/70 leading-relaxed">{faq.answer}</p>
-                </div>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── WHERE / OTHER SERVICES ────────────────────────────────────────── */}
-      <section className="py-16 md:py-20 border-b border-white/10">
-        <div className="max-w-4xl mx-auto px-4 grid grid-cols-1 md:grid-cols-2 gap-10">
-          <div>
-            <h2 className="font-display font-bold text-xl uppercase tracking-tight mb-5">Areas we serve</h2>
-            <div className="flex flex-wrap gap-2">
-              {SERVICE_AREAS.map((c) => (
-                <Link
-                  key={c.slug}
-                  to={`/towing/${c.slug}`}
-                  className="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 rounded-full px-3 py-1.5 font-mono text-xs text-white/70 hover:text-white hover:border-[var(--blue)]/50 transition-colors"
-                >
-                  <MapPin className="w-3 h-3" />
-                  {c.name}
-                </Link>
-              ))}
-            </div>
-          </div>
-          <div>
-            <h2 className="font-display font-bold text-xl uppercase tracking-tight mb-5">Other services</h2>
-            <ul className="space-y-3">
-              {otherServices.map((s) => (
-                <li key={s.slug}>
-                  <Link to={`/services/${s.slug}`} className="group block">
-                    <span className="font-display font-bold uppercase tracking-tight group-hover:text-[var(--blue)] transition-colors">{s.name}</span>
-                    <span className="block font-mono text-xs text-white/50">{s.summary}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* ── CTA ───────────────────────────────────────────────────────────── */}
-      <section className="py-16 md:py-24">
-        <div className="max-w-4xl mx-auto px-4 text-center">
-          <h2 className="font-display font-bold text-3xl md:text-5xl uppercase tracking-tighter mb-6">
-            Need <span className="text-[var(--orange)]">{service.name.toLowerCase()}</span>?
-          </h2>
-          <a
-            href={PHONE_HREF}
-            data-spot="bottom"
-            className="inline-flex items-center justify-center gap-3 bg-[var(--orange)] text-white px-10 py-6 rounded-2xl font-display font-bold text-xl md:text-2xl uppercase tracking-wider hover:scale-105 active:scale-95 transition-transform shadow-[0_0_60px_rgba(255,85,0,0.3)]"
-          >
-            <Phone className="w-7 h-7" />
-            {PHONE}
-          </a>
-          <p className="font-mono text-xs text-white/30 mt-6 uppercase tracking-widest">
-            28901 SE Dodge Park Blvd · Gresham, OR 97080 · Open 24/7
-          </p>
-        </div>
-      </section>
-    </div>
+      <Lane className="finish" trees={[['l', 40, 1], ['r', 20, 1]]}>
+        <h2 className="paint"><Fit lines={paintLines(`Need ${service.name.toLowerCase()}?`, 5.2)} /></h2>
+        <a href={PHONE_HREF} data-spot="bottom" className="btn btn-call btn-big">
+          <Phone className="w-7 h-7" /> <span><b>Call now</b><small>{PHONE}</small></span>
+        </a>
+        <p>28901 SE Dodge Park Blvd, Gresham, OR 97080. Open 24/7.</p>
+      </Lane>
+    </Ride>
   );
 }
