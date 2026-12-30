@@ -15,7 +15,7 @@ import { COS, DECK_Z, LOADS, NOSE_AT, SIN, SLIDE, TOP, type LoadKey } from './Tr
 type At = 'home' | 'away' | 'low';
 
 const SMOOTH = 'cubic-bezier(0.45, 0.05, 0.25, 1)';
-const T = { out: 850, pull: 1650, home: 950 }; // the deck out, the winch, the deck home (ms)
+const T = { out: 1060, pull: 2060, home: 1190 }; // the deck out, the winch, the deck home (ms)
 
 export function startDrive(root: HTMLElement) {
   const q = <E extends HTMLElement = HTMLElement>(s: string) => root.querySelector<E>(s)!;
@@ -133,7 +133,7 @@ export function startDrive(root: HTMLElement) {
     load().classList.toggle('is-on', job3 === 'loaded');
     parked().style.visibility = job3 === 'loaded' && at !== 'away' ? 'hidden' : 'visible';
     truck.classList.remove('is-working', 'is-open');
-    if (off) { off = 0; if (at === 'low') glide(ylow, 6); }
+    if (off) { off = 0; if (at === 'low') glide(ylow, 4.8); }
   };
   const play = (el: HTMLElement, from: Keyframe, to: Keyframe, duration: number, easing: string) => {
     const a = el.animate([from, to], { duration, easing, fill: 'both' });
@@ -184,7 +184,7 @@ export function startDrive(root: HTMLElement) {
 
   // ── Where the truck should be ──────────────────────────────────────────────
   const spot = (a: At) => (a === 'home' ? yride : a === 'low' ? ylow + off : Math.round(window.innerHeight + 2.4 * m));
-  const PACE: Record<At, number> = { home: 6.4, low: 7, away: 5.6 };
+  const PACE: Record<At, number> = { home: 5.1, low: 5.6, away: 4.5 }; // lower is slower
   const go = (to: At, enter: 'below' | 'above' = 'below') => {
     if (at === to) return;
     if (at === 'away') {
