@@ -3,6 +3,7 @@ import { useParams, Navigate, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { ArrowRight, MapPin, Phone, Plus } from 'lucide-react';
 import SERVICE_AREAS, { type CityData } from '../data/serviceAreas';
+import { alternates } from '../lang';
 import Picture from '../components/Picture';
 import { MagneticLink } from '../effects';
 import Fit from '../road/Fit';
@@ -140,6 +141,7 @@ export default function ServiceArea() {
         <meta property="og:url" content={`${SITE_URL}/towing/${city.slug}`} />
         {primaryImage && <meta property="og:image" content={`${SITE_URL}${primaryImage.src}`} />}
         <link rel="canonical" href={`${SITE_URL}/towing/${city.slug}`} />
+        {alternates(`/towing/${city.slug}`)}
         <script type="application/ld+json">{JSON.stringify(serviceJsonLd)}</script>
         <script type="application/ld+json">{JSON.stringify(faqJsonLd)}</script>
         <script type="application/ld+json">{JSON.stringify(buildBreadcrumbJsonLd(city))}</script>

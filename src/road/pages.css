@@ -106,6 +106,8 @@
 .collect .bring li { border-color: var(--paint); }
 .collect .bring li.bring-cash { background: var(--slab); color: var(--slab-ink); }
 .collect h2 { --max: 15svh; }
+.collect-lead { margin-top: 20px; font-size: 1.125rem; line-height: 1.42; font-weight: 500; max-width: 32em; }
+.collect-go { margin-top: 24px; }
 .stalls ul { display: grid; border-bottom: calc(0.1 * var(--m)) solid var(--line); }
 .stalls li { border-top: calc(0.1 * var(--m)) solid var(--line); padding: 22px 0 22px 14px; }
 .stalls .fitbox { --max: 8svh; }

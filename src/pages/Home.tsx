@@ -5,6 +5,7 @@ import { Helmet } from 'react-helmet-async';
 import Picture from '../components/Picture';
 import JunkQuote from '../components/JunkQuote';
 import SendLocation from '../components/SendLocation';
+import { alternates } from '../lang';
 import SERVICES from '../data/services';
 import SERVICE_AREAS from '../data/serviceAreas';
 import Truck, { COS, LoadPicture, LOADS, NOSE_AT, SIN, SLIDE, type LoadKey } from '../road/Truck';
@@ -245,6 +246,7 @@ export default function Home() {
         <meta property="og:image" content="https://www.towguysgresham.com/images/og-share.jpg" />
         <meta property="og:url" content="https://www.towguysgresham.com/" />
         <link rel="canonical" href="https://www.towguysgresham.com/" />
+        {alternates('/')}
       </Helmet>
       <Hero />
       {/* Truck 22 waits by the stalled car, then rides along to the last town. */}

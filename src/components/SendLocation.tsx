@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Loader2, MapPin, MessageSquare, Phone } from 'lucide-react';
 import { trackLead } from '../leadEvents';
+import { useEs } from '../lang';
 
 const PHONE = '+19712227994';
 
@@ -15,8 +16,9 @@ export function openText(message: string) {
  * with a map pin in it. If location is denied or unavailable it calls instead,
  * and says so. The most-tapped lead button on the site.
  */
-export default function SendLocation({ className = '', label = 'Text my location', says = '' }: { className?: string; label?: string; /** what they picked, added to the text */ says?: string }) {
+export default function SendLocation({ className = '', label, says = '' }: { className?: string; label?: string; /** what they picked, added to the text */ says?: string }) {
   const [state, setState] = useState<'idle' | 'locating' | 'success' | 'calling'>('idle');
+  const es = useEs();
 
   const send = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (state !== 'idle') return;
@@ -40,7 +42,10 @@ export default function SendLocation({ className = '', label = 'Text my location
         // Tell them what happens next before their messages app opens
         setState('success');
         setTimeout(() => {
-          openText(`I need a tow!${says ? ` ${says}` : ''} My exact location is: ${pin}`);
+          // From a Spanish page the text says it in both languages, so whoever is on dispatch can read it
+          openText(es
+            ? `¡Necesito una grúa! Hablo español. Mi ubicación: ${pin} (I need a tow and I speak Spanish. My location is above.)`
+            : `I need a tow!${says ? ` ${says}` : ''} My exact location is: ${pin}`);
           // Keep the "press Send" reminder up for when they switch back to the page
           setTimeout(() => setState('idle'), 15000);
         }, 1200);
@@ -58,10 +63,10 @@ export default function SendLocation({ className = '', label = 'Text my location
       {/* Plain swaps, no enter/exit animation: the label must never be blank,
           even before JS loads or while a background tab pauses animations. */}
       <span className="flex items-center gap-2.5" aria-live="polite">
-        {state === 'idle' && (<><MapPin className="w-5 h-5 shrink-0" /><span>{label}</span></>)}
-        {state === 'locating' && (<><Loader2 className="w-5 h-5 shrink-0 animate-spin" /><span>Finding you…</span></>)}
-        {state === 'success' && (<><MessageSquare className="w-5 h-5 shrink-0" /><span>Now press Send</span></>)}
-        {state === 'calling' && (<><Phone className="w-5 h-5 shrink-0" /><span>Calling instead…</span></>)}
+        {state === 'idle' && (<><MapPin className="w-5 h-5 shrink-0" /><span>{label ?? (es ? 'Enviar ubicación' : 'Text my location')}</span></>)}
+        {state === 'locating' && (<><Loader2 className="w-5 h-5 shrink-0 animate-spin" /><span>{es ? 'Buscándolo…' : 'Finding you…'}</span></>)}
+        {state === 'success' && (<><MessageSquare className="w-5 h-5 shrink-0" /><span>{es ? 'Presione Enviar' : 'Now press Send'}</span></>)}
+        {state === 'calling' && (<><Phone className="w-5 h-5 shrink-0" /><span>{es ? 'Mejor llamamos…' : 'Calling instead…'}</span></>)}
       </span>
     </button>
   );

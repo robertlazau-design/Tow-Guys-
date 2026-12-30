@@ -29,11 +29,23 @@ function splitHead(html) {
   return { head, body: rest };
 }
 
+const ES_FONTS = ['towguys-es', 'schibsted-grotesk-es']
+  .map((f) => `  <link rel="preload" as="font" type="font/woff2" href="/fonts/${f}.woff2" crossorigin />\n  `)
+  .join('');
+
 for (const route of ROUTES) {
   const { head, body } = splitHead(render(route));
   if (!head.includes('<title>')) throw new Error(`${route}: page rendered no <title>`);
 
-  const html = template
+  // The Spanish pages say so to browsers, Google and link previews, and fetch
+  // the accented letters with the other fonts instead of a beat later.
+  const shell = /^\/es(\/|$)/.test(route)
+    ? template
+        .replace('<html lang="en">', '<html lang="es">')
+        .replace('content="en_US"', 'content="es_US"')
+        .replace('</head>', `${ES_FONTS}  </head>`)
+    : template;
+  const html = shell
     .replace('</head>', `    ${head}\n  </head>`)
     .replace('<div id="root"></div>', `<div id="root">${body}</div>`);
 

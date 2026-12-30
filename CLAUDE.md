@@ -24,6 +24,8 @@ The website for Tow Guys 24HR Roadside, a 24/7 towing company in Gresham, Oregon
 | `src/pages/ServicePage.tsx` | The six service pages (`/services/<slug>`) |
 | `src/pages/ServiceArea.tsx` | The town pages (`/towing/<town>`) |
 | `src/data/services.ts`, `src/data/serviceAreas.ts` | Content and SEO text for those pages |
+| `src/pages/Espanol.tsx`, `src/data/es.ts` | The Spanish pages (`/es`) and all their text |
+| `src/lang.tsx` | Which English page matches which Spanish one, and the Español/English switch |
 | `src/road/` | The road, Truck 22 and what scrolling does (see below) |
 | `src/index.css` | Color tokens, buttons, header, footer |
 
@@ -59,6 +61,15 @@ Every page is one road seen from above. The visitor is in the right lane, Truck 
 - **Pictures:** the trucks, cars and ground are 3D models rendered from above (`tools/road`). Truck 22 is modeled on the real one. Job photos are Tow Guys' own; don't use stock.
 - **Review count** (4.9, 69 reviews) was read from Google on Dec 22, 2026. It's in `src/pages/Home.tsx`, twice. Town pages say "50+".
 - The other two redesigns from December are on the branches `redesign-24-hours` and `redesign-one-take`.
+
+## Spanish pages (`/es`)
+
+Three pages for people who search "grúa": `/es` (Gresham), `/es/grua-portland` and `/es/compro-carros` (junk cars). Each is the twin of an English page (`PAIRS` in `src/lang.tsx`), and both carry the tags that tell Google so.
+
+- **Don't write "Hablamos español"**, or anything that promises a Spanish-speaking dispatcher, until the owner says who answers in Spanish and at what hours.
+- The text uses usted and only facts from the English pages. When a fact changes there (payment, address, areas), change `src/data/es.ts` and `src/pages/Espanol.tsx` too.
+- The text-message buttons on these pages write the message in Spanish and English, so whoever reads it at the yard understands it.
+- Accented letters live in two small extra font files (`towguys-es.woff2`, `schibsted-grotesk-es.woff2`), built by `tools/road/fonts.py`. A painted line with an accent gets extra room above it (`.fit-up`). Don't put a comma at the end of a painted line that has another under it: it runs into the letters below.
 
 ## The road (`src/road`)
 

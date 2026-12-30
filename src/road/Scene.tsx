@@ -1,4 +1,5 @@
 import React from 'react';
+import { useEs } from '../lang';
 import Fit from './Fit';
 
 // What you'd find at each stop, parked in your lane. Sizes are in metres, like the truck's.
@@ -30,13 +31,14 @@ export const hasScene = (slug: string) => slug in S;
 
 export default function Scene({ slug }: { slug: string }) {
   const s = S[slug];
+  const es = useEs();
   if (!s) return null;
   return (
     <span className="scene" style={{ '--h': s.h } as React.CSSProperties} aria-hidden="true">
       {s.parts.map((p, i) => (
         <span key={i} className="scene-part" style={{ '--x': p.x, '--y': p.y, '--w': p.w, '--ph': p.h } as React.CSSProperties}>
           {p.src && <img src={`/road/${p.src}.webp`} alt="" width={Math.round(p.w * 100)} height={Math.round(p.h * 100)} loading="lazy" decoding="async" />}
-          {p.draw && <span className={`d-${p.draw}`}>{p.draw === 'reserved' && <Fit lines={['Reserved']} />}{p.draw === 'frames' && <><i><b>1 Front</b></i><i><b>2 Side</b></i><i><b>3 Interior</b></i></>}</span>}
+          {p.draw && <span className={`d-${p.draw}`}>{p.draw === 'reserved' && <Fit lines={['Reserved']} />}{p.draw === 'frames' && <><i><b>1 {es ? 'Frente' : 'Front'}</b></i><i><b>2 {es ? 'Lado' : 'Side'}</b></i><i><b>3 Interior</b></i></>}</span>}
           {p.lights === 'hazard' && <span className="t-hazards"><b /><b /><b /><b /></span>}
           {p.lights === 'police' && <span className="t-police"><b /><b /></span>}
         </span>

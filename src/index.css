@@ -7,6 +7,8 @@
 /* Everything you read: Schibsted Grotesk. The painted headlines are the Tow Guys letterings in
    road/road.css. All open source, self-hosted, licenses in public/fonts. */
 @font-face { font-family: "Schibsted Grotesk"; font-style: normal; font-weight: 400 900; font-display: swap; src: url("/fonts/schibsted-grotesk.woff2") format("woff2"); }
+/* Spanish letters, fetched only by a page that uses one (é is in the main file) */
+@font-face { font-family: "Schibsted Grotesk"; font-style: normal; font-weight: 400 900; font-display: swap; src: url("/fonts/schibsted-grotesk-es.woff2") format("woff2"); unicode-range: U+A1, U+BF, U+C1, U+C9, U+CD, U+D1, U+D3, U+DA, U+DC, U+E1, U+ED, U+F1, U+F3, U+FA, U+FC; }
 
 @theme {
   --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
@@ -87,8 +89,10 @@ body {
   color: var(--on-ink);
   box-shadow: 0 6px 14px rgb(0 0 0 / 0.3);
 }
-.top nav a { font-weight: 700; font-size: 1.0625rem; line-height: 1.2; padding-block: 12px 7px; border-bottom: 3px solid transparent; }
+.top nav a { white-space: nowrap; font-weight: 700; font-size: 1.0625rem; line-height: 1.2; padding-block: 12px 7px; border-bottom: 3px solid transparent; }
 .top nav a:hover, .top nav .on { border-bottom-color: currentColor; }
+
+.lang { display: inline-flex; align-items: center; min-height: 44px; margin-inline: auto 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 
 /* Footer: the yard at noon. The background is the photo's own sky. */
 .foot { position: relative; z-index: 4; background: #2d5fa4; color: #fff; overflow: hidden; }
