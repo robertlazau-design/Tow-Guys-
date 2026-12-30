@@ -45,6 +45,8 @@
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
     { "source": "/privacy", "destination": "/privacy.html" },
     { "source": "/services/:slug", "destination": "/services/:slug.html" },
-    { "source": "/towing/:city", "destination": "/towing/:city.html" }
+    { "source": "/towing/:city", "destination": "/towing/:city.html" },
+    { "source": "/es", "destination": "/es.html" },
+    { "source": "/es/:slug", "destination": "/es/:slug.html" }
   ]
 }

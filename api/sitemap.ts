@@ -1,6 +1,7 @@
 // Node ESM on Vercel needs the extension; TypeScript maps .js to the .ts source.
 import SERVICE_AREAS from '../src/data/serviceAreas.js';
 import SERVICES from '../src/data/services.js';
+import ES_PAGES from '../src/data/es.js';
 
 const SITE_URL = 'https://www.towguysgresham.com';
 
@@ -22,6 +23,7 @@ export default function handler(_req: any, res: any) {
       changefreq: 'monthly',
       priority: '0.9',
     })),
+    ...ES_PAGES.map((p) => ({ loc: `${SITE_URL}${p.path}`, changefreq: 'monthly', priority: '0.9' })),
     { loc: `${SITE_URL}/privacy`, changefreq: 'yearly', priority: '0.2' },
   ];
 

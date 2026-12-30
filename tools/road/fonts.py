@@ -10,17 +10,23 @@ from fontTools.pens.cu2quPen import Cu2QuPen
 import json,os
 os.makedirs('out',exist_ok=True)
 V='node_modules/@fontsource-variable/'
-SET={'block':(V+'alumni-sans/files/alumni-sans-latin-wght-normal.woff2',{'wght':900},1.32,8)}
+ALUMNI=(V+'alumni-sans/files/alumni-sans-latin-wght-normal.woff2',{'wght':900},1.32,8)
+# Spanish letters are their own small files: a page only fetches them when it uses one (unicode-range in road.css and index.css).
+ES='ÁÉÍÓÚÜÑ¿¡'
+SET={'block':(*ALUMNI,"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,-'’?!&()/:+",'towguys'),'spanish':(*ALUMNI,ES,'towguys-es')}
 W={}
-for name,(src,axes,sy,track) in SET.items():
+for name,(src,axes,sy,track,text,file) in SET.items():
     f=TTFont(src); loc={a.axisTag:axes.get(a.axisTag,a.defaultValue) for a in f['fvar'].axes}; f=instancer.instantiateVariableFont(f,loc)
+    from fontTools.pens.boundsPen import BoundsPen
+    gs=f.getGlyphSet(); bp=BoundsPen(gs); gs[f.getBestCmap()[ord('H')]].draw(bp); cap=bp.bounds[3]
     o=subset.Options(); o.layout_features=['kern']; o.name_IDs=['*']; o.hinting=False; o.notdef_outline=True
-    s=subset.Subsetter(o); s.populate(text="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,-'’?!&()/:+"); s.subset(f)
-    gs=f.getGlyphSet(); from fontTools.pens.boundsPen import BoundsPen
-    bp=BoundsPen(gs); gs[f.getBestCmap()[ord('H')]].draw(bp); cap=bp.bounds[3]
+    s=subset.Subsetter(o); s.populate(text=text); s.subset(f)
+    gs=f.getGlyphSet()
     U=1000; ky=U/cap; kx=ky/sy; new={}
     for g in f.getGlyphOrder():
-        r=DecomposingRecordingPen(gs); gs[g].draw(r); p=TTGlyphPen(None); r.replay(TransformPen(p,(kx,0,0,ky,track/2,0))); new[g]=p.glyph()
+        r=DecomposingRecordingPen(gs); gs[g].draw(r); p=TTGlyphPen(None); up=0
+        if g in ('exclamdown','questiondown'): bp=BoundsPen(gs); gs[g].draw(bp); up=-bp.bounds[1]*ky-20  # ¡ and ¿ hang low for small letters; stand them beside capitals
+        r.replay(TransformPen(p,(kx,0,0,ky,track/2,up))); new[g]=p.glyph()
     for g,q in new.items(): f['glyf'][g]=q
     for g,(a,l) in list(f['hmtx'].metrics.items()): f['hmtx'][g]=(round(a*kx)+track,round(l*kx))
     if 'GPOS' in f:
@@ -44,13 +50,19 @@ for name,(src,axes,sy,track) in SET.items():
         elif n.nameID==3: n.string=fam+';modified'
     for t in ('HVAR','MVAR','STAT','gasp','prep','fpgm','cvt ','GSUB','GDEF'):
         if t in f: del f[t]
-    f.save(f'out/{name}.ttf'); f.flavor='woff2'; p='../../public/fonts/towguys.woff2'; f.save(p)
+    f.save(f'out/{name}.ttf'); f.flavor='woff2'; p=f'../../public/fonts/{file}.woff2'; f.save(p)
     cm=f.getBestCmap(); W[name]={chr(k):round(f['hmtx'][g][0]/U,3) for k,g in cm.items()}
-    e=lambda t: round(sum(W[name][c] for c in t),2); print(name,os.path.getsize(p),{t:e(t) for t in ('971','7994','222-7994','971-222-7994','PRIVATE PROPERTY IMPOUND','WOOD VILLAGE')})
+    e=lambda t: round(sum(W['block'][c] for c in t),2); print(name,os.path.getsize(p),{t:e(t) for t in ('971','7994','222-7994','971-222-7994','PRIVATE PROPERTY IMPOUND','WOOD VILLAGE')})
 open('../../src/road/letters.ts','w').write('''// How wide each painted letter is, in capital heights (made by tools/road/fonts.py).
 // Lets a line fill its lane exactly, in the HTML, before any script runs.
-const EM: Record<string, number> = '''+json.dumps(W['block'],ensure_ascii=False)+''';
+const EM: Record<string, number> = '''+json.dumps({**W['block'],**W['spanish']},ensure_ascii=False)+''';
 
 export const ems = (line: string) =>
   Number([...line.toUpperCase()].reduce((n, ch) => n + (EM[ch] ?? 0.45), 0).toFixed(3));
 ''')
+
+# The reading font's Spanish letters, cut from the same Schibsted Grotesk (é is already in the main file).
+f=TTFont(V+'schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2')
+o=subset.Options(); o.layout_features=['kern','mark','mkmk','ccmp']; o.name_IDs=['*']; o.hinting=False
+s=subset.Subsetter(o); s.populate(text='áíóúüñ'+ES); s.subset(f)
+f.flavor='woff2'; p='../../public/fonts/schibsted-grotesk-es.woff2'; f.save(p); print('schibsted-grotesk-es',os.path.getsize(p))

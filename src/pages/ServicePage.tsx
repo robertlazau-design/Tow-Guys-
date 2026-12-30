@@ -4,6 +4,7 @@ import { Helmet } from 'react-helmet-async';
 import { ArrowRight, Phone, Plus } from 'lucide-react';
 import SERVICES, { type ServiceData } from '../data/services';
 import SERVICE_AREAS from '../data/serviceAreas';
+import { alternates } from '../lang';
 import Picture from '../components/Picture';
 import { MagneticLink } from '../effects';
 import JunkQuote from '../components/JunkQuote';
@@ -124,6 +125,7 @@ export default function ServicePage() {
         <meta property="og:url" content={pageUrl} />
         <meta property="og:image" content={`${SITE_URL}${service.images[0].src}`} />
         <link rel="canonical" href={pageUrl} />
+        {alternates(`/services/${service.slug}`)}
         <script type="application/ld+json">{JSON.stringify(buildServiceJsonLd(service))}</script>
         <script type="application/ld+json">{JSON.stringify(buildFAQJsonLd(service))}</script>
         <script type="application/ld+json">{JSON.stringify(buildBreadcrumbJsonLd(service))}</script>
