@@ -66,7 +66,7 @@
 /* ── After dark ───────────────────────────────────────────────────────────── */
 .night { position: relative; z-index: 3; clip-path: inset(0); --paint: #f3f3ee; --line: rgb(251 251 248 / 0.78); --wheel: rgb(0 0 0 / 0.3); --ring: #f3f3ee; color: var(--paint); background: linear-gradient(rgb(9 14 30 / 0.93) 0 0), var(--road-img) 0 0 / 420px; border-block: calc(0.1 * var(--m)) solid var(--line); }
 .night .lane { display: grid; align-content: center; min-height: 100svh; gap: 34px; padding-block: calc(2.4 * var(--m)); }
-.night .truck img { filter: brightness(0.42) saturate(0.9); }
+.night .truck img { filter: brightness(0.6) saturate(0.9); }
 .night .t-shadow { opacity: 0 !important; }
 .night .t-beacon { opacity: 1; }
 .night .t-hazards { display: none; }

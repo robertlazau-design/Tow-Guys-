@@ -1,24 +1,34 @@
+# The road and its shoulder, drawn from noise that wraps, so a tile never shows a seam.
+#   road.webp    pale concrete, brushed across the lane the way road crews finish it (shown at 420 px)
+#   gravel.webp  the crushed rock beside it, on wide screens only (shown at 250 px)
+import os
 import numpy as np
 from PIL import Image
-rng=np.random.default_rng(7)
-def fft_noise(n,lo,hi,seed):
-    r=np.random.default_rng(seed); f=np.fft.fft2(r.normal(size=(n,n))); k=np.hypot(*np.meshgrid(np.fft.fftfreq(n)*n,np.fft.fftfreq(n)*n))
-    f*=np.exp(-(k/hi)**2)*(1-np.exp(-(k/max(lo,1e-6))**2)); x=np.real(np.fft.ifft2(f)); return x/x.std()
-def stones(n,cell,seed,rad):
-    """Tileable crushed stone: distance to jittered points, each stone its own grey."""
-    r=np.random.default_rng(seed); g=n//cell; px=(np.arange(g)[None,:]+r.random((g,g)))*cell; py=(np.arange(g)[:,None]+r.random((g,g)))*cell; val=r.normal(size=(g,g))
-    Y,X=np.mgrid[0:n,0:n]; best=np.full((n,n),1e9); v=np.zeros((n,n)); ci,cj=Y//cell,X//cell
-    for di in (-1,0,1):
-        for dj in (-1,0,1):
-            i,j=(ci+di),(cj+dj); ii,jj=i%g,j%g; dx=px[ii,jj]+(j-jj)*cell-X; dy=py[ii,jj]+(i-ii)*cell-Y; d=dx*dx+dy*dy; m=d<best; best[m]=d[m]; v[m]=val[ii,jj][m]
-    d=np.sqrt(best); return v,np.clip(1-d/(cell*rad),0,1)
-import os; os.makedirs('out',exist_ok=True)
+D='../../public/road/'
+def band(n,seed,f):
+    r=np.random.default_rng(seed); k=np.fft.fftfreq(n)*n; kx,ky=np.meshgrid(k,k); K=np.hypot(kx,ky); K[0,0]=1
+    z=np.fft.ifft2(np.fft.fft2(r.normal(size=(n,n)))*f(kx,ky,K)).real; return (z-z.mean())/z.std()
+def save(rgb,name,q): Image.fromarray(np.clip(rgb,0,255).astype('uint8')).save(D+name+'.webp',quality=q,method=6); print(name,os.path.getsize(D+name+'.webp'))
 n=640
-v,e=stones(n,5,1,.95); v2,e2=stones(n,11,2,.55)
-a=48+ v*5.5*e**.5 - (1-e)*9 + (v2>1.0)*e2*26 + fft_noise(n,2,9,3)*1.0+fft_noise(n,10,60,4)*1.2+rng.normal(size=(n,n))*2.2
-rgb=np.stack([a*1.0,a*1.015,a*1.03],-1)
-Image.fromarray(np.clip(rgb,0,255).astype('uint8')).save('out/asphalt.png')
-# the road: the stones tinted pale, tiling every 640 px
-x=np.asarray(Image.open('out/asphalt.png').convert('L')).astype(float); grain=(x-x.mean())/x.std()
-x=np.stack([np.clip(v+grain*7.5*(.6+.4*v/200),0,255) for v in (203,204,199)],-1).astype('uint8')
-Image.fromarray(x).save('../../public/road/road.webp',quality=62,method=6)
+sand=band(n,1,lambda x,y,K: (K>70)*np.exp(-(K/230)**2))
+tine=band(n,3,lambda x,y,K: np.exp(-(x/12)**2)*(np.abs(y)>50)*np.exp(-(y/180)**2))
+mott=band(n,4,lambda x,y,K: K**-1.0*(K>9)*(K<60))
+pits=band(n,5,lambda x,y,K: (K>40)*np.exp(-(K/130)**2)); chip=band(n,6,lambda x,y,K: (K>50)*np.exp(-(K/150)**2))
+g=sand*4.6+tine*3.4+mott*1.0-np.clip(pits-2.6,0,1)*46-np.clip(chip-2.6,0,1)*26+np.clip(np.roll(chip,(3,3),(0,1))-2.8,0,1)*20
+save(np.stack([v+g for v in (203.4,204.2,199.2)],-1),'road',72)
+
+def stones(n,cell,seed,squash=1.0):
+    """Broken rock: each stone a flat face tipped its own way, with a dark gap round it."""
+    r=np.random.default_rng(seed); g=n//cell; px=(np.arange(g)[None,:]+r.random((g,g)))*cell; py=(np.arange(g)[:,None]+r.random((g,g)))*cell
+    val=r.normal(size=(g,g)); ax=r.normal(size=(g,g)); ay=r.normal(size=(g,g)); Y,X=np.mgrid[0:n,0:n]; b1=np.full((n,n),1e9); b2=b1.copy(); v=np.zeros((n,n)); ci,cj=Y//cell,X//cell
+    for di in range(-2,3):
+        for dj in range(-2,3):
+            i,j=ci+di,cj+dj; ii,jj=i%g,j%g; dx=px[ii,jj]+(j-jj)*cell-X; dy=py[ii,jj]+(i-ii)*cell-Y; d=np.sqrt(dx*dx+dy*dy)
+            m=d<b1; b2=np.where(m,b1,np.minimum(b2,d)); v=np.where(m,val[ii,jj]*9-(dx*ax[ii,jj]+dy*ay[ii,jj])*.9,v); b1=np.where(m,d,b1)
+    return v,b2-b1
+n=400; warp=[band(n,q,lambda x,y,K: (K>30)*np.exp(-(K/80)**2))*1.1 for q in (21,22)]
+v,e=stones(n,8,11); v2,e2=stones(n,5,12); big=band(n,13,lambda x,y,K: (K>20)*np.exp(-(K/45)**2))>.9
+iy,ix=np.mgrid[0:n,0:n]; at=((iy+warp[0].round().astype(int))%n,(ix+warp[1].round().astype(int))%n)
+v,e=(np.where(big,p,q)[at] for p,q in ((v*1.2,v2*.8),(e*.8,e2*1.3))); lit=np.clip(e/2.2,0,1)
+g=v*lit*.8-(1-lit)*24+band(n,14,lambda x,y,K: K>90)*5+band(n,15,lambda x,y,K: (K>4)*np.exp(-(K/18)**2))*1.4
+save(np.stack([q+g for q in (174,174,167)],-1),'gravel',44)

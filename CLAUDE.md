@@ -59,7 +59,9 @@ Every page is one road seen from above. The visitor is in the right lane, Truck 
 - **Shapes:** square corners. No pills, glows, tickers, icon tiles or gradient text.
 - **Speed:** on the home page the shop photo is what Google times as the main image. Keep `fetchPriority="high"` on it, and keep the road's pictures lazy there so they don't load ahead of it. On the service pages it's the truck's soft shadow (`shadow.webp`): keep `fetchPriority="high"` on that and the truck's layers.
 - **The shop photo** (`public/images/shop*.avif`, with `.webp` for old browsers) is two crops of `gallery10.jpg`: 1140x900 from (100, 180), and for phones 1000x745 from (110, 255), scaled to 780 wide. The footer uses the same photo.
-- **Pictures:** the trucks, cars and ground are 3D models rendered from above (`tools/road`). Truck 22 is modeled on the real one. Job photos are Tow Guys' own; don't use stock.
+- **Pictures:** the trucks, cars and ground are 3D models rendered from above (`tools/road`). Truck 22 has the real one's shape, but it's white here (Robert, Dec 30, 2026; the real one is blue). Job photos are Tow Guys' own; don't use stock.
+- **Nothing soft or inflated in the pictures** (Robert, Dec 30, 2026: the first set looked "too rounded and AI-ish"). Vehicles get flat panels, tight corners, dark panel gaps and real parts: grilles, lamps, wipers, latches. No balloon shapes, cloudy metal or blurry shadows.
+- **The road** is brushed concrete (`road.webp`) with a saw-cut joint every 4.6 m in the truck's lane, drawn in CSS on `.line`. Joints never cross the words: they'd read as a strikethrough. On wide screens there's crushed rock beside it (`gravel.webp`).
 - **Review count** (4.9, 69 reviews) was read from Google on Dec 22, 2026. It's in `src/pages/Home.tsx`, twice. Town pages say "50+".
 - The other two redesigns from December are on the branches `redesign-24-hours` and `redesign-one-take`.
 
