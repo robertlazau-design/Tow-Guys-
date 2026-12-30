@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { ArrowRight, MapPin, Phone, Plus } from 'lucide-react';
-import ES_PAGES, { type EsPage } from '../data/es';
+import ES_PAGES, { SPANISH_HOURS, type EsPage } from '../data/es';
 import Picture from '../components/Picture';
 import { MagneticLink } from '../effects';
 import JunkQuote from '../components/JunkQuote';
@@ -95,9 +95,12 @@ export default function Espanol() {
         )}
         <h1 className="paint" style={{ '--lines': page.headline.length } as React.CSSProperties}><Fit lines={page.headline} /></h1>
         <p className="ptop-lead"><Roads text={page.intro} /></p>
-        <MagneticLink href={PHONE_HREF} data-spot="hero" className="btn btn-call btn-big">
-          <Phone className="w-7 h-7" /> <span><b>Llamar</b><small><span className="whitespace-nowrap">{PHONE},</span> 24 horas</small></span>
-        </MagneticLink>
+        <div className="ptop-go ptop-es">
+          <MagneticLink href={PHONE_HREF} data-spot="hero" className="btn btn-call btn-big">
+            <Phone className="w-7 h-7" /> <span><b>Llamar</b><small><span className="whitespace-nowrap">{PHONE},</span> 24 horas</small></span>
+          </MagneticLink>
+          <p className="ptop-speak">{SPANISH_HOURS}</p>
+        </div>
       </Lane>
 
       {junk ? (

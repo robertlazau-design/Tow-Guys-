@@ -1,7 +1,7 @@
 /**
  * The Spanish pages (/es). They say only what the English pages already say: no prices, no
- * response times. They don't promise that someone answers the phone in Spanish, because
- * nobody has confirmed it. The text buttons send Spanish and English together instead.
+ * response times. Someone answers in Spanish during business hours only (Robert, Dec 29, 2026),
+ * so every mention says so. The text buttons send Spanish and English together at any hour.
  */
 
 import type { FAQItem, GalleryImage, SEOContentBlock } from './serviceAreas';
@@ -32,6 +32,14 @@ export interface EsPage {
   finish: string[];
 }
 
+/** Under the call button. Towing is 24 hours; Spanish isn't, so it keeps its limit. */
+export const SPANISH_HOURS = 'Hablamos español en horario de oficina.';
+
+const SPEAK: FAQItem = {
+  question: '¿Hablan español?',
+  answer:
+    'Sí, en horario de oficina. A otras horas también contestamos, pero puede que no haya alguien que hable español. También puede mandarnos un texto: los botones de esta página lo escriben en español y en inglés.',
+};
 const PAY: FAQItem = {
   question: '¿Cómo puedo pagar?',
   answer: 'Para el servicio de grúa aceptamos efectivo y tarjeta. Para recoger un carro de nuestro lote, el pago es solo en efectivo.',
@@ -51,7 +59,7 @@ const ES_PAGES: EsPage[] = [
     areas: ['Gresham', 'Troutdale', 'Fairview', 'Wood Village', 'Boring', 'Sandy', 'Corbett', 'Clackamas', 'Portland'],
     metaTitle: 'Grúa en Gresham, OR 24 Horas | Servicio de Grúa | Tow Guys',
     metaDescription:
-      '¿Necesita una grúa en Gresham o el este de Portland? Servicio de grúa las 24 horas, paso de corriente, llantas y choques. Llame al 971-222-7994.',
+      '¿Necesita una grúa en Gresham o el este de Portland? Servicio de grúa las 24 horas. Hablamos español en horario de oficina. Llame al 971-222-7994.',
     headline: ['Servicio', 'de grúa', '24 horas en', 'Gresham, OR'],
     intro:
       '¿Su carro no arranca, chocó o se quedó tirado? Le mandamos una grúa a cualquier hora, también de noche y en días festivos, desde nuestro lote en Gresham.',
@@ -89,6 +97,7 @@ const ES_PAGES: EsPage[] = [
       },
     ],
     faqs: [
+      SPEAK,
       {
         question: '¿Trabajan las 24 horas?',
         answer: 'Sí. Mandamos grúas las 24 horas, los 7 días de la semana, también en días festivos. Llame al (971) 222-7994 a cualquier hora.',
@@ -120,7 +129,7 @@ const ES_PAGES: EsPage[] = [
     areas: ['Portland'],
     metaTitle: 'Grúas en Portland, Oregon | Servicio 24 Horas | Tow Guys',
     metaDescription:
-      'Grúas en Portland, Oregon las 24 horas: este de Portland, I-84, I-205, 82nd Ave y 122nd Ave. Choques, llantas y paso de corriente. Llame al 971-222-7994.',
+      'Grúas en Portland, Oregon las 24 horas: este de Portland, I-84, I-205 y 82nd Ave. Hablamos español en horario de oficina. Llame al 971-222-7994.',
     headline: ['Grúas en', 'Portland', 'Oregon'],
     intro:
       'Cubrimos el este de Portland las 24 horas: la I-84, la I-205, Gateway y las avenidas 82 y 122. También vamos al centro de Portland, según las grúas disponibles.',
@@ -149,6 +158,7 @@ const ES_PAGES: EsPage[] = [
       },
     ],
     faqs: [
+      SPEAK,
       {
         question: '¿Cubren todo Portland?',
         answer:
@@ -177,7 +187,7 @@ const ES_PAGES: EsPage[] = [
     areas: ['Gresham', 'Troutdale', 'Fairview', 'Wood Village', 'Portland'],
     metaTitle: 'Compro Carros para Yonke en Gresham y Portland | Tow Guys',
     metaDescription:
-      'Compramos carros viejos, chocados o descompuestos en Gresham y el este de Portland. Mande 3 fotos, reciba una oferta y nos lo llevamos. 971-222-7994.',
+      'Compramos carros viejos, chocados o descompuestos en Gresham y el este de Portland. Hablamos español en horario de oficina. Llame al 971-222-7994.',
     headline: ['Compramos', 'carros para', 'yonke'],
     intro:
       '¿Tiene un carro que no prende, está chocado o solo ocupa espacio en Gresham o el este de Portland? Se lo compramos en efectivo y nos lo llevamos en la grúa. No tiene que arreglarlo primero.',
@@ -200,6 +210,7 @@ const ES_PAGES: EsPage[] = [
       },
     ],
     faqs: [
+      SPEAK,
       { question: '¿El carro tiene que prender?', answer: 'No. Compramos carros que prenden y que no prenden, y nos los llevamos en la grúa.' },
       {
         question: '¿Cómo recibo una oferta?',

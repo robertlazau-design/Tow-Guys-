@@ -66,7 +66,7 @@ Every page is one road seen from above. The visitor is in the right lane, Truck 
 
 Three pages for people who search "grúa": `/es` (Gresham), `/es/grua-portland` and `/es/compro-carros` (junk cars). Each is the twin of an English page (`PAIRS` in `src/lang.tsx`), and both carry the tags that tell Google so.
 
-- **Don't write "Hablamos español"**, or anything that promises a Spanish-speaking dispatcher, until the owner says who answers in Spanish and at what hours.
+- **"Hablamos español" always carries its limit:** "en horario de oficina". Someone answers in Spanish during business hours only (Robert, Dec 29, 2026), and towing is 24 hours, so never promise Spanish at any hour. The exact hours aren't known yet; don't guess them.
 - The text uses usted and only facts from the English pages. When a fact changes there (payment, address, areas), change `src/data/es.ts` and `src/pages/Espanol.tsx` too.
 - The text-message buttons on these pages write the message in Spanish and English, so whoever reads it at the yard understands it.
 - Accented letters live in two small extra font files (`towguys-es.woff2`, `schibsted-grotesk-es.woff2`), built by `tools/road/fonts.py`. A painted line with an accent gets extra room above it (`.fit-up`). Don't put a comma at the end of a painted line that has another under it: it runs into the letters below.
