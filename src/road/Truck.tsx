@@ -45,7 +45,7 @@ const Layer = ({ name, eager }: { name: string; eager?: boolean }) => (
 );
 
 /** The vehicle on its own. v is how high its middle sits in the truck's frame. */
-export function LoadPicture({ load, v, className = '' }: { load: AnyLoad; v?: number; className?: string }) {
+export function LoadPicture({ load, v, lazy, className = '' }: { load: AnyLoad; v?: number; lazy?: boolean; className?: string }) {
   const l = every[load];
   return (
     <div
@@ -53,7 +53,7 @@ export function LoadPicture({ load, v, className = '' }: { load: AnyLoad; v?: nu
       data-load={load}
       style={{ left: m(1.75 + l.x0), top: m(TOP - l.v1), width: m(l.x1 - l.x0), height: m(l.v1 - l.v0), ...(v === undefined ? {} : { transform: `translateY(${m(-v)})` }) }}
     >
-      <img src={picture(load)} alt="" width={Math.round((l.x1 - l.x0) * 150)} height={Math.round((l.v1 - l.v0) * 150)} decoding="async" />
+      <img src={picture(load)} alt="" width={Math.round((l.x1 - l.x0) * 150)} height={Math.round((l.v1 - l.v0) * 150)} loading={lazy ? 'lazy' : undefined} decoding="async" />
       {load === 'bike' && <img className="t-straps" src="/road/load-bike-straps.webp" alt="" width={472} height={525} decoding="async" />}
       {(load === 'car' || load === 'pickup') && <span className="t-hazards"><b /><b /><b /><b /></span>}
     </div>
@@ -70,7 +70,7 @@ export default function Truck({ load, eager, className = '' }: { load?: AnyLoad;
         <Layer name="deck" eager={eager} />
       </div>
       <i className="t-cable" />
-      <div className="t-loads">{load && <React.Fragment key={load}><LoadPicture load={load} v={onDeck(load)} className="is-on" /></React.Fragment>}</div>
+      <div className="t-loads">{load && <React.Fragment key={load}><LoadPicture load={load} v={onDeck(load)} lazy={!eager} className="is-on" /></React.Fragment>}</div>
       <Layer name="cab" eager={eager} />
       <span className="t-beacon"><b /><b /></span>
     </div>

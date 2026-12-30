@@ -27,4 +27,4 @@ for t in ('gasp', 'prep', 'fpgm', 'cvt ', 'GSUB', 'GPOS', 'GDEF'):
     if t in f: del f[t]
 f.flavor = 'woff2'; f.save('../../public/fonts/towguys-number.woff2')
 cm = f.getBestCmap()
-for row in ('222-7994', '971-222-7994'): print(row, 'is', round(sum(f['hmtx'][cm[ord(c)]][0] for c in row) / 1000, 3), 'digit heights wide (--w in road.css, .foot-number in index.css)')
+for row in ('(971) 222-7994', '971-222-7994'): print(row, 'is', round(sum(f['hmtx'][cm[ord(c)]][0] for c in row) / 1000, 3), 'digit heights wide (--w in road.css, .foot-number in index.css)')

@@ -19,24 +19,33 @@ const TEL = 'tel:9712227994';
 const MAPS = 'https://maps.google.com/?q=28901+SE+Dodge+Park+Blvd,+Gresham,+OR+97080';
 const GOOGLE_REVIEWS = 'https://www.google.com/search?q=Tow+Guys+24HR+Roadside+Gresham';
 
-const Hero = () => (
-  <section className="hero line">
-    <Verge trees={[['l', 52, 1], ['r', -6, 2], ['l', -14, 2]]} />
-    <Truck eager className="hero-truck" />
-    <div className="hero-in">
-      <h1>Tow Guys: 24/7 towing, roadside assistance and cash for junk cars in Gresham, OR</h1>
-      <a href={TEL} data-spot="big-number" className="hero-number">
-        <span className="fitbox"><span className="fit">(971)</span> <span className="fit">222-7994</span></span>
+/** The shop, who we are and the number. The road starts right under it. Both crops are cut from gallery10.jpg. */
+const Intro = () => (
+  <section className="intro">
+    <picture className="intro-photo">
+      <source media="(max-width: 899px) and (orientation: portrait)" srcSet="/images/shop-phone.avif" type="image/avif" />
+      <source media="(max-width: 899px) and (orientation: portrait)" srcSet="/images/shop-phone.webp" type="image/webp" />
+      <source srcSet="/images/shop.avif" type="image/avif" />
+      <source srcSet="/images/shop.webp" type="image/webp" />
+      <img src="/gallery/gallery10.jpg" alt="The Tow Guys shop on SE Dodge Park Blvd in Gresham, with a Tow Guys wrecker parked out front" width={1140} height={900} fetchPriority="high" />
+    </picture>
+    <div className="intro-in">
+      <h1>24/7 towing and roadside assistance in Gresham, OR</h1>
+      <p className="intro-about">
+        Tow Guys is a locally owned towing company with its own yard on SE Dodge Park Blvd. We tow cars, pickups, motorcycles and equipment, help with dead batteries, flats and lockouts, and pay cash for junk cars.
+      </p>
+      <a href={TEL} data-spot="big-number" className="intro-number">
+        <span className="fitbox"><span className="fit">(971) 222-7994</span></span>
         <em className="sr-only">, call Tow Guys</em>
       </a>
-      <p className="hero-proof">
-        <a href={GOOGLE_REVIEWS} target="_blank" rel="noreferrer">4.9 on Google, 69 reviews</a>
-        <span>Licensed and insured</span>
-      </p>
-      <a href={TEL} data-spot="hero" className="btn btn-call btn-big hero-call">
+      <a href={TEL} data-spot="hero" className="btn btn-call btn-big intro-call">
         <Phone className="w-7 h-7" />
         <span><b>Call now</b><small>A real person answers, day or night</small></span>
       </a>
+      <p className="intro-proof">
+        <a href={GOOGLE_REVIEWS} target="_blank" rel="noreferrer">4.9 on Google, 69 reviews</a>
+        <span>Licensed and insured</span>
+      </p>
     </div>
   </section>
 );
@@ -48,7 +57,7 @@ const PickUp = ({ load, picked, setLoad }: { load: LoadKey; picked: boolean; set
   <section className="stage" id="pickup">
     <div className="stage-pin">
       {/* The stalled car, on the road until Truck 22 hooks it */}
-      <div className="stage-car" key={load} aria-hidden="true"><LoadPicture load={load} v={waiting(load)} /></div>
+      <div className="stage-car" key={load} aria-hidden="true"><LoadPicture load={load} v={waiting(load)} lazy /></div>
       <div className="stage-in">
         <fieldset>
           <legend className="paint"><Fit lines={['What are we', 'picking up?']} /></legend>
@@ -236,7 +245,7 @@ export default function Home() {
   return (
     <main ref={root} className="road">
       {/* The one truck that moves (road/drive.ts). The others are parked, for when scripts or motion are off. */}
-      <div className="run" data-at="home"><i className="run-svh" /><div className="run-sway"><Truck load={load} /></div></div>
+      <div className="run" data-at="away"><i className="run-svh" /><div className="run-sway"><Truck load={load} /></div></div>
       <Helmet>
         <title>Tow Guys 24HR Roadside | 24/7 Towing in Gresham, OR</title>
         <meta name="description" content="Need a tow in Gresham, OR? Tow Guys offers 24/7 towing, roadside help, accident recovery, property impounds and cash for junk cars. Call 971-222-7994." />
@@ -248,8 +257,8 @@ export default function Home() {
         <link rel="canonical" href="https://www.towguysgresham.com/" />
         {alternates('/')}
       </Helmet>
-      <Hero />
-      {/* Truck 22 waits by the stalled car, then rides along to the last town. */}
+      <Intro />
+      {/* Truck 22 backs up to the stalled car, then rides along to the last town. */}
       <div className="route line">
         <Verge trees={[['r', 1, 1], ['l', 8, 2], ['r', 13, 2], ['l', 19, 1], ['r', 27, 1], ['l', 33, 2], ['r', 40, 2], ['l', 44, 1], ['r', 62, 1], ['l', 68, 2], ['r', 76, 2], ['l', 81, 1], ['l', 88, 2], ['r', 90, 1]]} />
         <div className="ride"><div className="ride-in"><Truck load={load} /></div></div>

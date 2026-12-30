@@ -33,7 +33,8 @@ export function startDrive(root: HTMLElement) {
 
   let m = 1, vh = 1, head = 0, yride = 0, ylow = 0, off = 0;
   let pinStart = 0, pinEnd = 0, townsEnd = 0, lotMid = 0;
-  let at: At = 'home';
+  let stopped = false; // they stopped scrolling just short of the pickup: do the job where the car is
+  let at: At = 'away'; // the page opens on the shop; the truck waits below the screen
   let job3: 'waiting' | 'working' | 'loaded' = 'waiting';
   let playing: Animation[] = [];
   let token = 0;
@@ -97,7 +98,7 @@ export function startDrive(root: HTMLElement) {
   const uncover = () => {
     if (job3 !== 'waiting') return;
     const y = where(now()).y, c = parked().getBoundingClientRect();
-    const covered = y < c.bottom - 0.5 * m && y + 9.8 * m > c.top + 0.4 * m;
+    const covered = y < window.innerHeight && y < c.bottom - 0.5 * m && y + 9.8 * m > c.top + 0.4 * m;
     if (covered !== under) { under = covered; q('.stage-car').style.opacity = covered ? '0' : ''; }
   };
 
@@ -133,6 +134,7 @@ export function startDrive(root: HTMLElement) {
     load().classList.toggle('is-on', job3 === 'loaded');
     parked().style.visibility = job3 === 'loaded' && at !== 'away' ? 'hidden' : 'visible';
     truck.classList.remove('is-working', 'is-open');
+    stopped = false;
     if (off) { off = 0; if (at === 'low') glide(ylow, 4.8); }
   };
   const play = (el: HTMLElement, from: Keyframe, to: Keyframe, duration: number, easing: string) => {
@@ -214,17 +216,20 @@ export function startDrive(root: HTMLElement) {
   };
   let first = true;
   const update = () => {
-    const s = window.scrollY;
-    if (s < pinStart - vh * 0.42) {
-      // back at the top, or leaving for the job
+    const s = window.scrollY, short = pinStart - s;
+    // The stalled car is in sight before the pickup is pinned, so the truck comes in late, and leaves later still
+    if (short > vh * (at === 'away' ? 0.2 : job3 === 'waiting' ? 0.3 : 0.42)) {
+      // up at the shop: the road isn't in view yet, so the truck waits below
       if (job3 === 'working' && s < pinStart - vh * 0.5) { job3 = 'loaded'; rest(); }
-      // with a car on, it drives off first and comes back empty
-      if (job3 === 'loaded') { go('away'); dropOff(); }
-      if (job3 !== 'loaded') go(s < Math.min(at === 'home' ? 170 : 70, pinStart * 0.22) ? 'home' : 'away'); // leaves late, comes back only at the very top
+      go('away');
+      dropOff(); // with a car on, it drives off first and comes back empty
     } else if (s < pinEnd + 2) {
+      // it backs up to where the car is now, then moves up with it once, when the pickup is pinned
+      if (job3 === 'waiting' && at === 'away') off = Math.max(0, Math.round(short));
       if (job3 === 'loaded' && at === 'home') { /* scrolled back up with the car on: stay put */ }
       else go('low');
-      if (job3 === 'waiting' && at === 'low' && there() && (s >= pinStart - 2 || off > 0)) doJob();
+      if (job3 === 'waiting' && off && short <= 2) { off = 0; glide(ylow, PACE.low); }
+      if (job3 === 'waiting' && at === 'low' && there() && (short <= 2 || stopped)) doJob();
     } else if (s < townsEnd - vh * 1.02) {
       // jumped here (a link, a fast flick) without seeing the job: arrive with it done,
       // or if the truck is in plain sight, winch the car in from just off screen
@@ -279,6 +284,7 @@ export function startDrive(root: HTMLElement) {
     const short = pinStart - window.scrollY;
     if (job3 !== 'waiting' || at !== 'low' || short < 2 || short > vh * 0.3) return;
     off = Math.round(short);
+    stopped = true;
     glide(spot('low'), PACE.low);
     update();
   };
@@ -299,16 +305,14 @@ export function startDrive(root: HTMLElement) {
 
   const ro = new ResizeObserver(measure);
   const begin = () => {
-    // Take over from the parked truck exactly where it is, so nobody sees the change
-    const still = q('.hero-truck').getBoundingClientRect().top;
     root.classList.add('is-live');
-    place(Math.max(-11.5 * (truck.offsetWidth / 3.5), still));
+    m = truck.offsetWidth / 3.5;
+    place(spot('away'));
     measure();
-    if (at === 'home') glide(yride, PACE.home);
     ro.observe(root);
     window.addEventListener('scroll', onScroll, { passive: true });
   };
-  // ...and only once its pictures are ready to draw, or it would blink (Safari decodes late)
+  // Only once its pictures are ready to draw, or it would blink (Safari decodes late)
   let over = false;
   const pictures = [...run.querySelectorAll('img')].map((i) => { i.loading = 'eager'; return i.decode().catch(() => {}); });
   Promise.race([Promise.all(pictures), new Promise((ok) => { setTimeout(ok, 2500); })]).then(() => { if (!over) begin(); });
