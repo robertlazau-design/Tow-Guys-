@@ -147,7 +147,7 @@
 .run-svh { position: absolute; width: 0; height: 100svh; visibility: hidden; }
 .run-sway { will-change: transform; transform-origin: 50% 33%; }
 .run :is(.t-bed, .t-load, .t-cable) { will-change: transform; backface-visibility: hidden; }
-.is-live :is(.hero-truck, .ride) { display: none; }
+.is-live .ride { display: none; }
 
 /* working lights: plain see-through glows, no blending (blending makes phones stutter) */
 .t-beacon { position: absolute; left: calc(0.95 * var(--m)); top: calc(4.98 * var(--m)); width: calc(1.6 * var(--m)); height: calc(0.27 * var(--m)); opacity: 0; }
@@ -176,26 +176,43 @@
 @keyframes tg-strobe { 0%, 24% { opacity: 1; } 12%, 36%, 100% { opacity: 0; } }
 @keyframes tg-hazard { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
 
-/* ── First screen: the number in two rows on a panel painted in your lane ───── */
-.hero { position: relative; min-height: calc(100svh - var(--head)); }
-.hero-truck { position: absolute; z-index: 2; left: calc(var(--lane) - 1.75 * var(--m)); top: calc(var(--yride) - var(--head)); }
-.hero-in { position: relative; z-index: 3; display: flex; flex-direction: column; gap: 22px; padding: 18px var(--edge) calc(var(--bar) + 20px) calc(var(--cl) + var(--gut)); }
-.hero h1 { font-size: clamp(1.125rem, 5.4vw, 1.5rem); font-weight: 700; line-height: 1.2; text-wrap: pretty; }
-/* its font-size is the height of a digit; --w is how many of those the longer row is wide (tools/road/number_font.py) */
-.hero-number { --w: 5.467; --lead: 0.3em; display: block; margin-right: calc(-1 * var(--edge)); padding: 20px var(--edge) 22px 14px; color: var(--slab-ink); background: var(--slab); font-family: var(--digits); font-weight: 700; }
-.hero-number:focus-visible { outline-color: var(--ring); }
-.hero-proof { display: flex; flex-direction: column; gap: 2px; font-weight: 600; font-size: clamp(0.8125rem, 3.7vw, 1rem); line-height: 1.35; }
-.hero-proof a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.hero-call { display: none; }
-@media (min-width: 700px) {
-  .hero-in { min-height: calc(100svh - var(--head)); justify-content: center; align-items: flex-start; padding-block: 24px 40px; }
-  .hero h1 { font-size: clamp(1.25rem, 1.9vw, 1.9rem); max-width: 24em; }
-  .hero-number { width: fit-content; margin: 0; padding: 28px 34px 32px; }
-  .hero-number .fitbox { width: min(calc(100vw - var(--cl) - var(--gut) - var(--edge) - 68px), calc(13svh * var(--w))); }
-  .hero-proof { flex-direction: row; flex-wrap: wrap; gap: 4px 22px; font-size: 1.0625rem; }
-  .hero-call { display: inline-flex; }
+/* ── First screen: the shop, who we are, the number ───────────────────────── */
+/* It sits over the road like an overpass does, so the truck comes out from under it. The bottom of
+   the screen is left to the road (--peek), so you can see there's more. */
+.intro { --peek: 11svh; position: relative; z-index: 3; display: grid; color: var(--slab-ink); background: var(--slab); }
+.intro::after { content: ""; position: absolute; inset: 100% 0 auto; height: calc(0.7 * var(--m)); background: linear-gradient(rgb(0 0 0 / 0.4), transparent); pointer-events: none; }
+.intro-photo { display: block; overflow: hidden; background: #3f6cad; } /* the photo's sky, while it loads */
+.intro-photo img { display: block; width: 100%; height: min(34svh, 74vw); object-fit: cover; object-position: 50% 62%; }
+.intro-in { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 20px 16px 26px; }
+.intro h1 { font-size: clamp(1.5rem, 7vw, 2.25rem); font-weight: 800; line-height: 1.12; letter-spacing: -0.01em; text-wrap: balance; }
+.intro-about { font-size: 1rem; font-weight: 500; line-height: 1.42; max-width: 34em; text-wrap: pretty; }
+/* its font-size is the height of a digit; --w is how many of those the number is wide (tools/road/number_font.py) */
+.intro-number { --w: 8.5; display: block; width: 100%; max-width: 30rem; padding-block: 6px; font-family: var(--digits); font-weight: 700; }
+.intro-proof { display: flex; flex-wrap: wrap; gap: 4px 16px; font-weight: 600; font-size: clamp(0.875rem, 3.75vw, 1rem); line-height: 1.35; }
+.intro-proof a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.intro :focus-visible { outline-color: currentColor; }
+.intro-call { display: none; } /* phones have the bar */
+@media (min-width: 768px) { .intro-call { display: inline-flex; } .intro-in { gap: 20px; padding: 32px var(--gut) 40px; } }
+@media (min-width: 900px), (orientation: landscape) {
+  .intro { grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); min-height: calc(100svh - var(--head) - var(--bar) - var(--peek)); }
+  .intro-photo { order: 2; position: relative; }
+  .intro-photo img { position: absolute; inset: 0; height: 100%; object-position: 22% 50%; }
+  .intro-in { justify-content: center; }
 }
-@media (orientation: landscape) and (max-height: 500px) { .hero .hero-call { display: none; } .hero h1 { font-size: 1.0625rem; } }
+@media (min-width: 900px) {
+  .intro-in { gap: clamp(16px, 2.9svh, 30px); padding: 36px clamp(28px, 4vw, 72px) 36px max(16px, 3vw); }
+  .intro h1 { font-size: clamp(2rem, 3.5vw, 3.75rem); line-height: 1.06; letter-spacing: -0.02em; }
+  .intro-about { font-size: clamp(1.0625rem, 1.35vw, 1.375rem); }
+  .intro-number { max-width: min(100%, calc(11svh * var(--w))); padding-block: 4px; }
+  .intro-proof { gap: 4px 22px; font-size: 1.0625rem; }
+}
+/* a phone on its side */
+@media (orientation: landscape) and (max-height: 500px) {
+  .intro-in { gap: 10px; padding-block: 16px; }
+  .intro h1 { font-size: 1.375rem; }
+  .intro-about { font-size: 0.9375rem; line-height: 1.35; }
+  .intro .intro-call { display: none; }
+}
 
 /* ── The stalled car: the page holds still while the truck does the job ─────── */
 .route { position: relative; }

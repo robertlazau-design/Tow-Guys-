@@ -33,7 +33,7 @@ The website for Tow Guys 24HR Roadside, a 24/7 towing company in Gresham, Oregon
 
 Every page is one road seen from above. The visitor is in the right lane, Truck 22 is in the other one, coming toward them.
 
-**Home.** The phone number sits on a navy panel painted in the lane, in two rows, (971) then 222-7994, in license-plate style lettering. The owner turned down the first version, digits painted in three big stacked rows, so don't go back to that; the other openings he passed on are in commit `296ab3a`. Then the truck backs up to a stalled car, slides its deck out, winches the car on, then rides along past a real scene for each service, over a rail crossing, under an overpass and past the towns. Then the white wrecker clears a reserved parking spot, the reviews are a crosswalk, and the page ends at the yard.
+**Home.** It opens on a photo of the shop beside a navy panel that says plainly what Tow Guys is, with the number in one row and the call button (Robert, Dec 30, 2026: a picture of the business and something straightforward first, the animation as you scroll). The road shows at the bottom of the screen (`--peek`), and there's no truck until you scroll. Earlier openings that were turned down: the number painted in the lane beside Truck 22 (up to commit `1e146ab`), digits in three big stacked rows, and the ones in commit `296ab3a`. Then the truck backs up to a stalled car, slides its deck out, winches the car on, then rides along past a real scene for each service, over a rail crossing, under an overpass and past the towns. Then the white wrecker clears a reserved parking spot, the reviews are a crosswalk, and the page ends at the yard.
 
 **Service pages.** The truck rides beside the whole page. Each one shows its own job:
 
@@ -57,7 +57,8 @@ Every page is one road seen from above. The visitor is in the right lane, Truck 
 - **`Fit`** sizes each painted line to fill the lane, using letter widths in `src/road/letters.ts`, so it's right in the HTML before any script runs.
 - **Lists in `services.ts`:** the part before the `|` is painted big, the rest follows in plain text.
 - **Shapes:** square corners. No pills, glows, tickers, icon tiles or gradient text.
-- **Speed:** the truck's soft shadow (`shadow.webp`) is the largest picture on the first screen, so it's what Google times as the main image. Keep `fetchPriority="high"` on it and on the parked truck's layers.
+- **Speed:** on the home page the shop photo is what Google times as the main image. Keep `fetchPriority="high"` on it, and keep the road's pictures lazy there so they don't load ahead of it. On the service pages it's the truck's soft shadow (`shadow.webp`): keep `fetchPriority="high"` on that and the truck's layers.
+- **The shop photo** (`public/images/shop*.avif`, with `.webp` for old browsers) is two crops of `gallery10.jpg`: 1140x900 from (100, 180), and for phones 1000x745 from (110, 255), scaled to 780 wide. The footer uses the same photo.
 - **Pictures:** the trucks, cars and ground are 3D models rendered from above (`tools/road`). Truck 22 is modeled on the real one. Job photos are Tow Guys' own; don't use stock.
 - **Review count** (4.9, 69 reviews) was read from Google on Dec 22, 2026. It's in `src/pages/Home.tsx`, twice. Town pages say "50+".
 - The other two redesigns from December are on the branches `redesign-24-hours` and `redesign-one-take`.
@@ -89,16 +90,16 @@ Three pages for people who search "grúa": `/es` (Gresham), `/es/grua-portland` 
 
 - **Inner pages** use no script at all: the truck is CSS `position: sticky` (`.ride-in`). The night truck and the changing loads are copies fixed at the same spot (`.rig`), each seen only through its own stretch of road (`clip-path: inset(0)`), so the line between them wipes across.
 - **Home** has one truck (`.run`), fixed to the screen. Scrolling only picks where it should be (`at`: home, low, away) and `glide()` takes it there. Each move is worked out from the truck's position, speed and acceleration at that moment and played as keyframes on the graphics layer, so changing its mind halfway never kicks. Don't go back to CSS transitions for this: they restart at a new speed when interrupted. Never set its position from `scrollY`.
-- If it's called back while it's driving off, it either stops short or finishes leaving first; it doesn't turn around mid-screen. It leaves the first screen at 170 px of scroll and comes back only above 70, so a small thumb movement can't flip it.
+- If it's called back while it's driving off, it either stops short or finishes leaving first; it doesn't turn around mid-screen. It starts below the screen, comes in when the pickup is 20% of a screen from being pinned, and leaves again at 30%, so a small thumb movement can't flip it.
 - Every animation on the truck needs `fill: 'both'`. Safari's clock can read a moment ahead during a scroll, and with `forwards` the truck blinks to where it's going for one frame. Chrome never shows this, so test in WebKit too (`webkit2gtk-driver` with Selenium works on Linux).
-- The moving truck takes over from the parked one (`.hero-truck`) only when its pictures are decoded, from exactly the same spot, on whole pixels.
+- The moving truck shows up only when its pictures are decoded.
 - `.run-sway` adds a few pixels of drift while riding, from a smoothed copy of the scroll.
 - The page holds still for the job (`.stage-pin`). When the pickup doesn't fit on the screen (a phone on its side, very large text) `drive.ts` adds `is-tall` and it scrolls normally, so the button can always be reached.
-- The job starts when the pickup is pinned, or 180 ms after someone stops scrolling just short of it; then the truck moves over to line up with the car (`off`). The stalled car stays hidden while the truck is over its spot.
+- The job starts when the pickup is pinned, or 180 ms after someone stops scrolling just short of it. The stalled car is in sight before that, so the truck backs up to where the car is at that moment (`off`) and moves up once when the pickup is pinned. The car is hidden if the truck is ever over its spot.
 - A load is only put on or taken off the truck in one step when it's off screen. In sight, it's always winched.
 - Measure screen height with `.run-svh` (100svh), not `innerHeight`, which jumps when a phone's address bar hides.
 - To test it, look at speed changes from frame to frame, not just trembling, and try slow, normal and stop-and-go scrolling. Drag with real touch events. Chrome's `synthesizeScrollGesture` can silently do nothing.
-- Without JavaScript or with reduced motion, `.run` is hidden and parked, loaded trucks show instead (`.hero-truck`, `.ride`), and the wrecker is hidden.
+- Without JavaScript or with reduced motion, `.run` is hidden and parked, loaded trucks show instead (`.ride`), and the wrecker is hidden.
 - Truck pictures are 3.5 m by 9.8 m and share one frame. A new load needs its edges in metres added to `LOADS`.
 
 ## Motion rules (the Golden Boy kit, same as RobertLazau.com)
@@ -114,7 +115,7 @@ Three pages for people who search "grúa": `/es` (Gresham), `/es/grua-portland` 
 ## Lead events and Speed Insights
 
 - `src/leadEvents.ts` counts leads as Vercel Web Analytics custom events (Pro plan): `Call Click`, `Text Click`, `Email Click` and `Directions Click`, from one click listener started in `src/main.tsx`. `SendLocation.tsx` sends `Send Location Click` and `JunkQuote.tsx` sends `Junk Car Quote Click`, both with a `spot` since Dec 2026.
-- Each event has two properties at most (Pro's limit): `page` and `spot`. `spot` comes from the nearest `data-spot` attribute (`big-number`, `hero`, `bottom`, `mobile-bar`, `menu`), else `header`, `footer`, the section id, or `page`. The big number on the first screen is `big-number`; the picker's button is `pickup`. Give a new call button a `data-spot` if you want it counted on its own.
+- Each event has two properties at most (Pro's limit): `page` and `spot`. `spot` comes from the nearest `data-spot` attribute (`big-number`, `hero`, `bottom`, `mobile-bar`, `menu`), else `header`, `footer`, the section id, or `page`. The big number on the first screen is `big-number`, the button under it `hero`; the picker's button is `pickup`. Give a new call button a `data-spot` if you want it counted on its own.
 - Never put names, phone numbers, plates or message text in an event.
 - Speed Insights (`<SpeedInsights />` in `src/main.tsx`) records real visitors' load speed. It has to be switched on for the project in Vercel too.
 
