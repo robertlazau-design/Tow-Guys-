@@ -33,7 +33,7 @@ export default function Place({ slug, title, where, names }: { slug: string; tit
       <div className="place-art" aria-hidden="true">
         {(g === 'river' || g === 'lake' || g === 'steel') && <><i className="bank bank-top" /><i className="bank bank-bottom" /></>}
         {g === 'snow' && <><i className="drift drift-top" />{img('fir-snow', 700, 784, 'place-fir')}{img('fir-snow', 700, 784, 'place-fir place-fir-2')}</>}
-        {g === 'gorge' && <><i className="slope" />{img('fir1', 700, 784, 'place-fir')}{img('fir2', 560, 602, 'place-fir place-fir-2')}</>}
+        {g === 'gorge' && <><i className="slope" />{img('fir1', 840, 941, 'place-fir')}{img('fir2', 672, 722, 'place-fir place-fir-2')}</>}
         {g === 'nursery' && <i className="rows-of-trees" />}
         {g === 'lot' && <>{cars('place-cars-top', ['p6', 'p3', 'p8', 'p2', 'p5', 'p7', 'p4'])}{cars('place-cars-bottom', ['p4', 'p1', 'p7', 'p6', 'p3', 'p8', 'p2'])}</>}
         {g === 'yard' && <><i className="fence" />{cars('place-cars-top', ['p7', 'p4', 'p5', 'p3', 'p2', 'p8', 'p6'])}</>}
