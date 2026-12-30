@@ -22,6 +22,8 @@
 .ptop-go { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; width: 100%; }
 .ptop .btn-big { padding-inline: 16px 18px; gap: 12px; }
 .town-h1 { font-weight: 800; font-size: 1.375rem; line-height: 1.2; text-wrap: balance; }
+.ptop-es { align-items: center; gap: 12px 20px; }
+.ptop-speak { max-width: 13em; font-size: 1.0625rem; line-height: 1.3; font-weight: 700; text-wrap: balance; }
 @media (max-width: 699px) { .ptop .lane { align-content: start; } .ptop :is(.ptop-lead, .crumb ~ .btn-line) { order: 2; } .ptop-lead { margin-top: 4px; } .ptop .btn-line { padding-inline: 12px; width: 100%; font-size: 1.0625rem; } .ptop .btn-big { width: 100%; justify-content: flex-start; } }
 @media (min-width: 700px) {
   .ptop-lead { font-size: 1.375rem; }
